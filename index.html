@@ -306,7 +306,8 @@ select.fld{padding:0 10px}
 /* 敬語の図解 */
 .kdg{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 6px;margin:0 0 12px}
 .kdg svg{display:block;width:100%;height:auto}
-.kdg .kone{display:none}@media(max-width:600px){.kdg .kfull{display:none}.kdg .kone{display:block;max-width:300px;margin:0 auto}}
+.kdg .kbig svg{max-width:400px;margin:0 auto}.kdg .ksm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.kdg .ksm svg{max-width:190px;margin:0 auto}
+.kdg .kc.me{stroke:var(--shu);stroke-width:2}
 .kdg text{font-family:"Zen Kaku Gothic New",sans-serif;text-anchor:middle;fill:var(--ink)}
 .kdg .kh{font:800 20px "Shippori Mincho",serif}.kdg .ks{font-size:13px;fill:var(--mute)}
 .kdg .kl{font-size:12px;fill:var(--mute);text-anchor:start}.kdg .kl.c{text-anchor:middle}.kdg .kl.r{fill:var(--shu);font-weight:700;font-size:14px;text-anchor:middle}
@@ -315,7 +316,7 @@ select.fld{padding:0 10px}
 .kdg .kc{fill:var(--paper);stroke:var(--tl,#999);stroke-width:1.2}.kdg .kc.hl{fill:var(--shuw);stroke:var(--shu);stroke-width:2}
 .kdg .kact{stroke:var(--mute);stroke-width:2;fill:none}.kdg .kma{fill:var(--mute)}
 .kdg .kar{stroke:var(--shu);stroke-width:4;fill:none}.kdg .kmr{fill:var(--shu)}
-.kdg g.off{opacity:.28}.kdg g.on .kh{fill:var(--shu)}
+.kdg g.off{opacity:.45}.kdg g.on .kh{fill:var(--shu)}
 .khint{border-left:4px solid var(--gold);background:light-dark(#fff6d6,#3a3016);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 12px;font-size:15px}
 .khint b{color:var(--gold);margin-right:8px}
 .rack.kopts{flex-direction:column}.rack.kopts .vb{writing-mode:horizontal-tb;width:100%;max-width:none;min-height:50px;padding:10px 16px;justify-content:flex-start}.rack.kopts .vb b{font-size:16px;letter-spacing:0}
@@ -581,7 +582,8 @@ const parse=s=>s.split(' ').map(x=>{
         const others=['帝','若宮','祖母（北の方）','弘徽殿女御'].filter(p=>p!==TO&&p!==FR);
         const opts=[ans,...others.slice(0,3).map(p=>`${FR}から${p}へ`)];if(fr)opts[3]=`作者から${TO}へ`;
         const hs=x=>[...x].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,[...x].length*7+x.charCodeAt(x.length-1));
-        t.kd={to:TO,from:FR,hint:hn?KHINT[hn.slice(1)]:''};
+        t.kd={to:TO,from:FR,ctx:fr?'会話文':'地の文',hint:hn?KHINT[hn.slice(1)]:''};
+        qs.push({k:'地の文か会話文か',ui:'kctx',a:t.kd.ctx});
         const so=opts.sort((p,q)=>hs(p)-hs(q)),rk=[...x].reduce((a,c)=>a+c.charCodeAt(0),0)%4;qs.push({k:'敬意の方向',ui:'keiq',a:ans,opts:[...so.slice(rk),...so.slice(0,rk)]})}}
     t.desc=`動詞（${t.row}${t.kind}活用・${t.form}${t.onbin?'・'+t.onbin+'便':''}）${t.kei?`　${t.kei}${t.hojo?'の補助動詞':'の本動詞'}${t.kd?`（${t.kd.from}から${t.kd.to}への敬意）`:''}`:''}${t.fuku?'　※複合動詞':''}${t.musubi?'　※係り結びの結び':''}`}
   else if(t.c==='形'||t.c==='形動'){t.kind=f[1]+'活用';t.form=FS[f[2]];t.short=f[1]+'・'+f[2];
@@ -690,6 +692,7 @@ function otable(t,q,fb){
     return`<button class="ob ${bc}" data-act="ans" data-v="${n}"><span class="oh">${n}</span><span class="od">${d}<br><span class="oe">${e1}<br>${e2}</span></span></button>`}).join('')}</div>`}
 function picker(q,fb){
   if(q.ui==='keiq')return kdiag(tok(),q,fb);
+  if(q.ui==='kctx')return kctxq(tok(),q,fb);
   if(q.ui==='ytab')return ytable(tok(),q,fb);
   if(q.ui==='onbin')return otable(tok(),q,fb);
   if(q.ui==='jcol')return jtable(q.a,fb);
@@ -897,20 +900,25 @@ function trans(i){VIEW='trans';VI=i;S=null;const tr=P.trans[i]||(P.trans[i]={tex
   <button class="main" data-act="trdone">${tr.done?'見直し完了':'現代語訳を完了にする'}</button></div><p class="msg" id="tr-msg"></p></div></div>`}
 
 /* ---------- 敬意の方向（図解） ---------- */
-function kpanel(k,on){const X=k*214,T=[['尊敬語','動作をする人を高める'],['謙譲語','動作を受ける人を高める'],['丁寧語','読み手（聞き手）を高める']][k];
-  const chip=(x,y,t1,t2,hl)=>`<rect x="${x}" y="${y}" width="84" height="44" rx="8" class="kc${hl?' hl':''}"/><text x="${x+42}" y="${y+19}" class="kt">${t1}</text><text x="${x+42}" y="${y+36}" class="kt s">${t2}</text>`;
+function kpanel(k,on,kd){const X=k*214,T=[['尊敬語','動作をする人を高める'],['謙譲語','動作を受ける人を高める'],['丁寧語','読み手（聞き手）を高める']][k];
+  const kaiwa=kd&&kd.ctx==='会話文',W=kaiwa?['話し手',`（${kd.from}）`]:['書き手','（作者）'],R=kaiwa?['聞き手','（相手）']:['読み手','（読者）'];
+  const chip=(x,y,t1,t2,hl,me)=>`<rect x="${x}" y="${y}" width="84" height="44" rx="8" class="kc${hl?' hl':''}${me?' me':''}"/><text x="${x+42}" y="${y+19}" class="kt">${t1}</text><text x="${x+42}" y="${y+36}" class="kt s">${t2}</text>`;
   const ar=['M158,176 L158,124','M150,176 L62,124','M114,205 L94,205'][k];
   const lb=[[178,154],[128,140],[100,176]][k];
   return`<g transform="translate(${X},0)" class="${on?'on':'off'}"><text x="100" y="22" class="kh">${T[0]}</text><text x="100" y="42" class="ks">${T[1]}</text>
   <rect x="2" y="52" width="196" height="72" rx="14" class="kbox"/>
-  ${chip(8,70,'動作の','受け手',k===1)}${chip(108,70,'動作を','する人',k===0)}<path d="M106,92 L96,92" class="kact" marker-end="url(#ka)"/><text x="100" y="66" class="kl c">動作 ←</text>
-  ${chip(8,183,'読み手','（聞き手）',k===2)}${chip(108,183,'書き手','（話し手）',false)}
-  <path d="${ar}" class="kar" marker-end="url(#kr)"/><text x="${lb[0]}" y="${lb[1]}" class="kl r">敬意</text></g>`}
-function kdiag(t,q,fb){const kd=t.kd||{},act=t.kei==='尊敬語'?0:t.kei==='謙譲語'?1:2;
-  return`<p class="hint">「${t.w}」は${t.kei}。図で、敬意の矢印の向かう先を確かめよう。書き手（話し手）は、地の文なら<b>作者</b>、「」の中なら<b>その言葉を話している人</b>。</p>
-  <div class="kdg"><svg class="kfull" viewBox="-2 0 632 232" role="img" aria-label="敬語の図解：尊敬語・謙譲語・丁寧語の敬意の方向"><defs><marker id="kr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="kmr"/></marker><marker id="ka" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="kma"/></marker></defs>${[0,1,2].map(k=>kpanel(k,k===act)).join('')}</svg><svg class="kone" viewBox="${act*214-4} 0 208 232" role="img" aria-label="敬語の図解：尊敬語・謙譲語・丁寧語の敬意の方向"><defs><marker id="kr2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="kmr"/></marker><marker id="ka2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="kma"/></marker></defs>${kpanel(act,true).replace(/#kr/g,'#kr2').replace(/#ka/g,'#ka2')}</svg></div>
+  ${chip(8,70,'動作の','受け手',k===1)}${chip(108,70,'動作を','する人',k===0)}<path d="M106,92 L96,92" class="kact" marker-end="url(#ka${k})"/><text x="100" y="66" class="kl c">動作 ←</text>
+  ${chip(8,183,R[0],R[1],k===2)}${chip(108,183,W[0],W[1],false,on)}
+  <path d="${ar}" class="kar" marker-end="url(#kr${k})"/><text x="${lb[0]}" y="${lb[1]}" class="kl r">敬意</text></g>`}
+function ksvg(k,on,kd,cls){return`<svg class="${cls}" viewBox="${k*214-4} 0 208 232" role="img" aria-label="${['尊敬語','謙譲語','丁寧語'][k]}の図解"><defs><marker id="kr${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="kmr"/></marker><marker id="ka${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="kma"/></marker></defs>${kpanel(k,on,kd)}</svg>`}
+function kdiag(t,q,fb){const kd=t.kd||{},act=t.kei==='尊敬語'?0:t.kei==='謙譲語'?1:2,kaiwa=kd.ctx==='会話文';
+  return`<p class="hint">「${t.w}」は${kaiwa?'<b>会話文</b>（「」の中）':'<b>地の文</b>'}の${t.kei}。${kaiwa?`会話文の敬語は、<b>話し手（${esc(kd.from)}）</b>からの敬意になる。`:'地の文の敬語は、<b>作者（書き手）</b>からの敬意になる。'}図で、矢印の向かう先がだれかを考えよう。</p>
+  <div class="kdg"><div class="kbig">${ksvg(act,true,kd,'')}</div><div class="ksm">${[0,1,2].filter(k=>k!==act).map(k=>ksvg(k,false,kd,'')).join('')}</div></div>
   ${kd.hint?`<div class="khint"><b>ヒント</b>${esc(kd.hint)}</div>`:''}
   <div class="rlbl">だれからだれへの敬意？</div>${rack(q.opts.map(o=>[o,'']),q.a,fb,'kopts')}`}
+function kctxq(t,q,fb){
+  return`<p class="hint">敬意の方向を考える前に、「${t.w}」が<b>地の文</b>（作者が語る部分）にあるのか、<b>会話文</b>（「」の中の登場人物の言葉）にあるのかを確かめよう。<br>地の文の敬語は<b>作者</b>からの敬意、会話文の敬語は<b>話し手</b>からの敬意になる。</p>
+  ${rack([['地の文','作者が語る'],['会話文','「」の中']],q.a,fb)}`}
 
 /* ---------- 訳の比べ読み（場面ごと） ---------- */
 const TAGS=['読みやすい','原文に近い','場面が目に浮かぶ','言葉がきれい','気持ちが伝わる','説明がていねい','今の言葉に近い','雰囲気がある','短くてわかりやすい'];
