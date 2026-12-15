@@ -302,7 +302,7 @@ select.fld{padding:0 10px}
 .tcard.kk .tb{font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;color:var(--mute)}
 .wq{display:grid;gap:8px;margin-bottom:18px}.wq>b{font:700 16px "Shippori Mincho",serif}
 .wq .pl{font-size:14px;min-height:40px;padding:0 14px}
-.gen,.tcard .tb{-webkit-user-select:none;user-select:none}
+.gen,.tcard .tb{-webkit-user-select:none;user-select:none}.tcard .tb input{-webkit-user-select:text;user-select:text}
 /* 敬語の図解 */
 .kdg{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 6px;margin:0 0 12px}
 .kdg svg{display:block;width:100%;height:auto}
@@ -380,6 +380,8 @@ const TRANS=[
   'もうそれからは、若宮は内裏にばかりいらっしゃいます。七つになられましたので読書始などをなさいましたが、たぐいなく聡く、賢いので、恐ろしいようにお思いになります。「今は誰も誰も憎むことはできまい、せめて母君のいない後だけでも、可愛がってお上げなさい」とおっしゃって、弘徽殿などへお渡りになる時にもお供にお連れになり、そのまま御簾のうちへお入れになります。',
   '猛き武士や仇敵でも、見れば微笑まずにはいられないお姿なので、女御もよう知らぬ顔もなさいません。実はこの方のおん腹にも、女御子たちが二所いらっしゃいますが、とても比べものにもならないのでした。多くの女御更衣のおん方々も、この若宮に対しては、恥かしがって隠れなどはなさいません。今からなまめかしく、様子ありげでいらっしゃいますので、面白いようで気の置ける遊び相手であると、誰も誰も思っていらっしゃいます。正式の御学問はいうまでもなく、琴笛の稽古をなすっても、空までひびく音色を出されますし、すべて一つ一つ数えて行くと、あまりことごとしくて嘘らしくなるくらいに、才能のめでたいお方なのでした。']}];
 const KAKUTA='角田光代';
+/* 角田訳：授業を受ける生徒だけが読めるよう、先生から伝える合言葉で暗号化して載せている */
+const KAKU_ENC={"s":"tJ4JI+pnWrjV9SJUQnYcFg==","d":["Vghjy3XO2Kh4nTs2.+khNg/Vzi8KkZOx+ovijIPNLEzNPSno1DJcf5P34InjA0whj0WdkbEq4WGI0Ydw4GtqZvl2VuTqWPq6YlsZZ8Uof6QUlD1PlkuDoZ9C+5C+vgGje+p3/UfW/odNsaWi3HTBb700GdnLHszW9wKNwO7D3Rf67blcrz6mhywc3uuP0YQmAkLiAT04hg7Kl4qTZFi3WbqPsEidiA9JWblbBo//IUIVP4eNRcloG0j35AUiOk08E7/cHFLM0B5Qs/RGNsjMcsqiuwu/0SCFNtwG1nO6HKfLPlTXLoVKculi9q3MRqFiSkT1aa4qqGW4EfIdeTTjqYftTOjqS/5IAfDF1ZxWXMWCqxIEXhlbhtw/kov20y4PpJlDPVS3UWWfJaXJJiMLNSLcF0S3hXxS3G+idadcLpcZAUcKDJKGSrJcFn5yRYd+C4gVxZcYr8Ft56OjJXfKTpdNSt9BEQxGc/q05aqcNTY+kr1m9pqNCyejCOM6E9t58lLF71XkeyeOTtnm/6T8PIf6F9emButncCYuNikSpuVeM0TeGNkuNtNSvAWIngSjsgzl873pkZGE01rkofCP1xF+Bazir9xB4IbEwFBhalL20DUFwnAwlrIFzxs5+qNz9rYNzhbni9Yr97CfDCwzHuHJ/J7jv15zB1+lwnthSZUok2XQiCATx3s0MwfsS8KqiBpad3AEsa19VSiMqCwOcH41KlwbbAsuvZvCqCZe3MjBngbWH4vPLF5TxXmVT4dZxzphxq7RC8lJECfV8flBzhuEjBjACBfX7DE2PG6Bi0zMwJq/reJ0GAPmSu/MgValgbd/ZwQZfDC5UxirqVbs6ur3cehLLXlkRjkAP+8lgCi9GwFODBHJwBLmD7UUPIKj4iOPPUqP1I77bmUse1Dm9jSRDc5952DP1SZrmewM7s7zuVtgWuaPIKoJMtNIZI7LW44LZohsPfewEMvaJPnf935DqqHcaBRFSxy3p1xaolzrPFDLsXYs9m6vmr0a2uS+lDjnodbSgD9cDGKL8XeBe8HvyXm5UOJ+VgnN6M4Iz0/PVBiJ+o1on94bPfuHKebQALD4UfvOiHVbGuLQieItM51lx8kL4E71j0MIbcVD7SJlMO4+xBLjR+zTwwGnpgjOwHDGrlXQVPor01pRslOLYPWtQRN52aGLYPf68BLq+ZAcltH0r+C8JHXdwCcefn1wGzo7XAfGgz16xglPbpMTvs2Suo0xMLGogdNozJ6za6oDO2yeoyb6JEMma5chtEx34JzdnBfxALXKyAqiN9cqMzNrsCI91lhHg+XE21oLJ0dyhhFouLQz7CfO6v3zZLiogk4wKc35r+mw4GR+ob8Ft6vymajy885rvja80GxX6dWF9x5uBVCRYl89+qo1rbLpNDFsbxZbiwahX4YiRfzNMWP/jt5i/e52z8CLF7y0gR8DttIb8axYV2Ow=","4l8wHUDvQlZkejcm.lxWONk7JHCrLeRAb6/dBIeQuWN75TL668+HzD1nH4jTGrd23irgDQJRhfdZ5X5V/6ao9iE3WbTMwlXvZVu5MT1CtBcS9M7MU3YluqcrmGWIwt+IBsep4fa84TNgRp3JwFmfqCOgPIXhr6bXADQ12UUDCKzlIYKrmiw2Iah0hKdGXXYPCaCzsl8wVuVLEMGtmKooKRJxf3A9Niz47WrHat6Ne1zd6IwrtwKWGGAlhlbhJW1NuiypqeD9Aum/lOb4YEqikCo50tX3yfdpoyGUoSiV5mUwB5yTzrBJEkgZ3+CbgDUuZExMrRAMmo8+tIi0guwYAdEfe3BP/J7b0Kmlhxr4FuUXSG1+hGVmkRgHEVPsta6Iznoaq8U8oCJJc9Z2d1XAt6e9m4MU0wQ32J6AZIzHSYKDTFhmxpjbg3aKzLYMxRdTbZyKnyVNSVXYaQxnYrfw3Iz1aTf0si+YxEzp1KMHkYhiKXG7vnTUfW48SgmoLPBxWl5HfUkuhUQmdbzGEauFHUdALwleXOK1bVmemH30LFac/5PmBuiIIF3JQzSJZIVNfmm2zYmpzeZK3hcNaQ+3xI/ojRlvByN3XxU9bYN1yzVQPrLz/7ELRyTE3bjDG9gpU6KfiAo/LLE2MFsya+f6TAxsxY+R28f2yZULL39iVneKkeuT8PoSHx4dNPuxOGUZfNVW21BwLw6vQZ3U05RBVbkrW0e/ff85WKOMKZTE5jCdRUS+a17eI6gDntGsq9b0Lb7bNwt4C06YY7hRGmrryslLBmS7mKl/A4sMqAjoiNXFyNgOVzX5blUxxzFGO32X8eVyhXGpzho5MDh3OVEtPx0vt18Od4DffON+S7PrGdIuQ4uf/82KqOrYkoos4Y5htlCZ1Shej2GIT+q7GnV5zkyAZYM2f/PL7cw==","yxiRvnL09p/OwBOJ.nH4828NH2h2gNwibKa7zcJvrUvPz069bqq0YqZlMeaManTRtVpsd1p1jat6a5fpIhtLff+VP9UGwhkcT67iYWsDoqqLbdRyJA5JNtxUyQUBMO5SsXV9O6pdJ9T4Oq8K81k0eNEfPz8oAllkaR1PsyYF3yGmZEp8QOE8u5kM1HpyLyxdPNPbU9Efd2Z+BlnGjjcrciHvlBRX4L/eUj94W/cSD6TJJFlII3ktcpAQtmeB7PWNEbrHPIJmALQ+H1JuyFACHGBHFf6QNuclNnebVJ5NA5V0Tz1Yvl90yPevl0QmYYFQ9Hfi7zakGKvfqCnNCI++WF056JpoEs51xoYXsEaOavVo/3HgVjxdyjbdKLADInP9qruR4ILax2cXm7slQZmOjmrtVgZZrBhgJAt5rEFTYhJt+GUL9ljmD7nbl5nGei/6jy4FHyJwxAFPEOFlQBnmVYRqrS+ArfD8wpKj+Ishn8PawqjwBotkMNorzKB9FOVUHnCZB7q7zrJYcYaCJxL2h64jBQV2KPq6CuIwwmO1PsQvXDG4zm9DqHbbhHuI5xlPNUtkTNTbtMdyHzoGMui015lGzwypAoAjR3s/hLA8V/aW/NoCOwfB8gW7Icf8AWU0aAYmah5OmJZWR8IKzddy84fJ4AuTdzfhv6OrhZwo9SuATDbsCO2LHg4ysoGSZ5YIJDHA/KNfQiV6QOuIR5xf1XBbihy4/FqYs31b8yUjjBbZ1kpwZfbp3c3dAdU/MMLSwysuIm8Ghv6aFMSteg+QuN+ooKArlLkjzjSgofUsdDPeCPUcSny6t5PdLotM9vA6q8YtOaxJki3rGbEDHOY6IFg==","XXbef/y4RTXYhKLC.z9OL+6bWS05Xy4R8hyHH17MGXsnw5KFy3uVIzuxbFqMiVuFEZOqVz6BFXDGakdOiLpjliG4Eg+Us/0gb6ogxzVf8nOn3S0B44nJGKBsW3hDCJOk13KX52S1KFGCEJ3Nd/m6t1L45YH/YdqJpptGDAJtlLVLla1+IXmvGRUqFgB5gwr77Bx1HgD96D/AA9iMakzyGmNYwdrSkqlnXdeqMi+6SHUsz+NT0laNTZKisZCGPAWCdWAdcAUxzdSlbDEAjw0EGQstD7qTz4TWh3CEzJex3EjoodMqaAzve1nzaiHPzKMQoLVD4pOdaJdyJN5apG8CUiMnF5ZULFoLvm8MNBHR9fKHaHGVth3zJ6ZwgMi8E2jAIAvOjlQbN1iKOr6eHnXuiV3n83ZSdUpv5k2kMLxxqsLe/hN5YGioHKpgyc+hAlbTgBvKjKASkuyydEU04sidwt/CAKfLrsFzni7qXRWUFeQP6a3B+MBnF5xIWa7JkPMvje1GtGYAm82dzZLh0nFORoZ3uWMm3oMAc9M8ou/Lkflw2RL3gTKDdApjoCh7WA7HHy3iUmcnYNHOyJQRqRT8ShR9mUd13vGRSQaqccBjB2t775YV4slIFqCEdsY5QMMidQg6xa2JWuwdnhaG2bklFuCGnCPR0xeRWXkGIMRrGdF8W6DNkv5urHhNhtue2izbXSKd76bchy5K+imbS9YBy/bxWkAbEg8dFTXQruypkBHezyeL3motmJU8prr5O7Mb889nIbcvdzoqjgCGNsYomI4yVAYuw/ddzZvQJYSReQJ+lx++Csw/67CmJRjYux7m6kjkOqf1NFX0N+BT4VvmRT/sx8Ti9miPQi8eAaGafxs+BG+/83Cp816Wxsk12WLw0rIrRmOCHJmdEZFnc6QE6t2ZCeKiVGPAnsTDWCCuXhlzpEOSS31U7tj29BtFnseNuqt0vrglsnjPyv+XE466CMFlFXdzretkrVjabU1S8JUK7/cPE7zgxJrWC1TV+GljCjWT8gpFzmGx9jwY6yppOGK3aPvHn8Ez6lr7rrutSuWHFnJ9WfZRklVvsFZNHhzGpDKD9KIsSsbP5vXkVzzLXUvJavqtTVoBEBkUTZAhMzn+YDf4Uijnnoz4EYlZ6HrQci9pCARq71Pp6X0wfV3ECe/EeUv5bJ8OUldqYq86Hsn4bxTUuBzpLGMXLMkIAGBMvTHcAtx9WHrAAYAgswKrdF5p+afrdBL2rppoRCqlY5KVBx7VQG+22C3MKwzeFXP40UOsIyVtYAOU5/C8frKB9vNljGKlBGF9+xo6aEqJJwZYlU4Xt8Vg="]};
 
 /* 訳のヒント：段ごとの主語と、語の意味 */
 const SUBJ=[
@@ -921,12 +923,18 @@ function kctxq(t,q,fb){
   ${rack([['地の文','作者が語る'],['会話文','「」の中']],q.a,fb)}`}
 
 /* ---------- 訳の比べ読み（場面ごと） ---------- */
-const TAGS=['読みやすい','原文に近い','場面が目に浮かぶ','言葉がきれい','気持ちが伝わる','説明がていねい','今の言葉に近い','雰囲気がある','短くてわかりやすい'];
+const KKEY='genji-kiritsubo-kakuta-pass';let KAKU=null;
+async function kakuOpen(pass){try{const u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFKC').trim()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(KAKU_ENC.s),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const out=[];for(const d of KAKU_ENC.d){const [iv,b]=d.split('.');out.push(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(iv)},key,u(b))))}
+  KAKU=out;try{localStorage.setItem(KKEY,pass.trim())}catch(e){}return true}catch(e){return false}}
+(async()=>{let p=null;try{p=localStorage.getItem(KKEY)}catch(e){}if(p&&await kakuOpen(p)&&VIEW==='scene')sceneView(VI)})();
 const WHO=[...TRANS.map(t=>t.name+'訳'),KAKUTA+'訳（教科書）'];
 function sceneView(k){VIEW='scene';VI=k;S=null;const s=SCENES[k];
   if(!sceneOpen(k)){app.innerHTML=`<div class="bar"><button class="back" data-act="home">← 段の一覧</button><span class="ttl">場面${k+1}の比べ読み</span></div>
     <div class="sheet pad"><p>第${KAN[s.a]}〜${KAN[s.b]}段の現代語訳（Lv3）を終えると、読み比べられます。</p><div class="row">${Array.from({length:s.b-s.a+1},(_,j)=>s.a+j).filter(i=>!lv3(i)).map(i=>`<button class="back" data-act="open" data-i="${i}">第${KAN[i]}段へ</button>`).join('')}</div></div>`;return}
-  const cm=P.cmp[k]||(P.cmp[k]={who:'',tags:[],why:'',mimic:'',done:false,at:0});
+  const cm=P.cmp[k]||(P.cmp[k]={who:'',why:'',done:false,at:0});
   const segs=Array.from({length:s.b-s.a+1},(_,j)=>s.a+j);
   const mine=segs.map(i=>(P.trans[i]&&P.trans[i].text||'').trim()).join('');
   app.innerHTML=`<div class="bar"><button class="back" data-act="home">← 段の一覧</button><span class="ttl">場面${k+1}　${s.t}</span></div>
@@ -934,12 +942,10 @@ function sceneView(k){VIEW='scene';VI=k;S=null;const s=SCENES[k];
   <div class="cmpg">
    <div class="tcard me"><div class="th">あなたの現代語訳</div><div class="tb">${esc(mine)}</div></div>
    ${TRANS.map(t=>`<div class="tcard"><div class="th">${t.name}訳</div><div class="tb">${esc(t.scenes[k])}</div></div>`).join('')}
-   <div class="tcard kk"><div class="th">${KAKUTA}訳</div><div class="tb">教科書の角田光代訳の、この場面にあたるところを開いて読もう。<br><small>角田訳は著作権のある訳なので、このアプリには載せていません。</small></div></div></div>
+   ${KAKU?`<div class="tcard"><div class="th">${KAKUTA}訳（教科書）</div><div class="tb">${esc(KAKU[k])}</div></div>`:`<div class="tcard kk"><div class="th">${KAKUTA}訳（教科書）</div><div class="tb">先生から伝えられた合言葉を入れると、角田訳が表示されます。<div class="row" style="margin-top:8px"><input class="fld" id="kpass" autocomplete="off" placeholder="合言葉" style="max-width:180px"><button class="back" data-act="kopen">表示する</button></div><span class="msg" id="k-msg"></span></div></div>`}</div>
   <div class="sheet pad q" style="margin-top:16px">
    <div class="wq"><b>1　いちばん好きな訳はどれ？</b><div class="pills">${WHO.map(w=>`<button class="pl ${cm.who===w?'on':''}" data-act="cwho" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>
-   <div class="wq"><b>2　好きな理由は？（いくつ選んでもよい）</b><div class="pills">${TAGS.map(t=>`<button class="pl ${cm.tags.includes(t)?'on':''}" data-act="ctag" data-v="${t}">${t}</button>`).join('')}</div></div>
-   <label class="wq"><b>3　理由を、本文の言葉を一つ挙げて書こう（20字以上）</b><textarea id="cwhy" data-cf="why" rows="3" spellcheck="false" placeholder="例：谷崎訳の「薄気味悪くさえお思いになります」が、帝の不安がよく伝わって好きだ。">${esc(cm.why)}</textarea><span class="cnt" id="cwn">${[...cm.why.trim()].length}字</span></label>
-   <label class="wq"><b>4　自分の訳にまねしたい言い回し（あれば）</b><input class="fld" id="cmim" data-cf="mimic" autocomplete="off" placeholder="例：与謝野訳の「御心中をだれにもお洩らしにならなかった」" value="${esc(cm.mimic)}"></label>
+   <label class="wq"><b>2　その訳が好きな理由を、本文の言葉を一つ挙げて書こう（20字以上）</b><textarea id="cwhy" data-cf="why" rows="3" spellcheck="false" placeholder="例：谷崎訳の「薄気味悪くさえお思いになります」が、帝の不安がよく伝わって好きだ。">${esc(cm.why)}</textarea><span class="cnt" id="cwn">${[...cm.why.trim()].length}字</span></label>
    <div class="row" style="justify-content:flex-end"><button class="main mu" data-act="cdone">${cm.done?'見直し完了':'比べ読みを完了にする'}</button></div><p class="msg" id="c-msg"></p></div>`}
 
 function render(){
@@ -967,9 +973,9 @@ app.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');i
     tr.done=true;tr.at=Date.now();P.at=tr.at;persist();const k=sceneOf(VI);if(sceneOpen(k)&&!sceneDone(k))toast(`場面${k+1}の訳がそろいました。比べ読みができます。`);go('hub',VI)}
   else if(a==='scene'){go('scene',+el.dataset.i)}
   else if(a==='cwho'){const cm=P.cmp[VI];cm.who=el.dataset.v;cm.at=Date.now();persist();sceneView(VI)}
-  else if(a==='ctag'){const cm=P.cmp[VI],t=el.dataset.v,k=cm.tags.indexOf(t);k>=0?cm.tags.splice(k,1):cm.tags.push(t);cm.at=Date.now();persist();el.classList.toggle('on')}
+  else if(a==='kopen'){const v=(document.getElementById('kpass').value||'');kakuOpen(v).then(ok=>{if(ok)sceneView(VI);else{const m=document.getElementById('k-msg');if(m){m.textContent='合言葉がちがいます。';m.className='msg err'}}})}
   else if(a==='cdone'){const cm=P.cmp[VI],m=document.getElementById('c-msg'),miss=[];
-    if(!cm.who)miss.push('いちばん好きな訳を選ぼう');if(!cm.tags.length)miss.push('好きな理由を一つ以上選ぼう');if([...cm.why.trim()].length<20)miss.push('理由を20字以上で書こう');
+    if(!cm.who)miss.push('いちばん好きな訳を選ぼう');if([...cm.why.trim()].length<20)miss.push('理由を20字以上で書こう');
     if(miss.length){m.textContent=miss.join('／');m.className='msg err';return}
     cm.done=true;cm.at=Date.now();P.at=cm.at;persist();home();window.scrollTo(0,0);toast(`場面${VI+1}の比べ読みを完了にしました。`)}
   else if(a==='gap'&&!S.judged){const j=+el.dataset.j,k=S.cuts.indexOf(j);k>=0?S.cuts.splice(k,1):S.cuts.push(j);el.classList.toggle('on');touch()}
@@ -988,7 +994,7 @@ app.addEventListener('input',e=>{const t=e.target;
   if(t.id==='tr'){const tr=P.trans[VI];tr.text=t.value;tr.at=Date.now();P.at=tr.at;persist();const n=document.getElementById('tr-n');if(n)n.textContent=`${tr.text.length}字・自動保存`}
   else if(t.id==='h-name'){P.name=t.value.trim();persist()}
   else if(t.dataset.cf){const cm=P.cmp[VI];cm[t.dataset.cf]=t.value;cm.at=Date.now();P.at=cm.at;persist();const el=document.getElementById('cwn');if(el&&t.dataset.cf==='why')el.textContent=`${[...t.value.trim()].length}字`}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='yomi'&&!e.isComposing){e.preventDefault();(VIEW==='drill'?dAnswer:answer)(e.target.value);return}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kpass'&&!e.isComposing){e.preventDefault();document.querySelector('[data-act=kopen]').click();return}if(e.key==='Enter'&&e.target.id==='yomi'&&!e.isComposing){e.preventDefault();(VIEW==='drill'?dAnswer:answer)(e.target.value);return}
   if(!S||VIEW!=='game'||e.key!=='Enter'||['BUTTON','INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
   if(S.phase==='cut')S.judged?(S.phase=S.wi>=S.queue.length?'end':'pos',touch(),render()):judge();else if(S.phase==='pos'&&S.fb&&!S.fb.ok)next()});
 
@@ -1016,7 +1022,7 @@ async function makePdf(btn){
   persist();const name=P.name||'（名前なし）';
   btn.disabled=true;say('PDFを作成しています…');
   try{
-    const [{jsPDF}]=await Promise.all([loadJsPDF(),(async()=>{try{const all=STAGES.join('')+GLOSS.flat(2).join('')+SCENES.map(s=>s.t).join('')+WHO.join('')+TAGS.join('')+'提出レポート氏名作成日時品詞分解ドリル比べ読み好きな訳理由まねしたい言い回し場面段第一二三四五六七八九十完了途中未着手区切り品詞分類正答率ランク現代語訳最高前回問'+name+JSON.stringify(P.trans)+JSON.stringify(P.cmp);
+    const [{jsPDF}]=await Promise.all([loadJsPDF(),(async()=>{try{const all=STAGES.join('')+GLOSS.flat(2).join('')+SCENES.map(s=>s.t).join('')+WHO.join('')+'提出レポート氏名作成日時品詞分解ドリル比べ読み好きな訳理由場面段第一二三四五六七八九十完了途中未着手区切り品詞分類正答率ランク現代語訳最高前回問'+name+JSON.stringify(P.trans)+JSON.stringify(P.cmp);
       await Promise.all([document.fonts.load('600 30px "Shippori Mincho"',all),document.fonts.load('800 40px "Shippori Mincho"',all),document.fonts.load('500 14px "Zen Kaku Gothic New"',all+'0123456789%・／（）'),document.fonts.load('700 20px "Zen Kaku Gothic New"',all)])}catch(e){}})()]);
     const pages=[];const page=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='middle';pages.push(c);return x};
     const now=new Date(),ds=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
@@ -1075,7 +1081,7 @@ async function makePdf(btn){
     SCENES.forEach((s,k)=>{const cm=P.cmp[k]||{},fw=`500 18px ${FG}`;
       need(150);x.fillStyle=C.mu;x.font=`800 22px ${FM}`;x.fillText(`場面${k+1}　${s.t}（第${KAN[s.a]}〜${KAN[s.b]}段）`,90,y);
       x.fillStyle=cm.done?C.ai:C.mute;x.font=`500 16px ${FG}`;x.textAlign='right';x.fillText(cm.done?'完了':cm.who?'途中':'未着手',1150,y);x.textAlign='left';y+=40;
-      const rows=[['好きな訳',cm.who||'—'],['好きな理由',(cm.tags||[]).join('・')||'—'],['理由',(cm.why||'').trim()||'—'],['まねしたい言い回し',(cm.mimic||'').trim()||'—']];
+      const rows=[['好きな訳',cm.who||'—'],['好きな理由',(cm.why||'').trim()||'—']];
       rows.forEach(([l,v])=>{need(hlines(x,v,820,fw)*28+14);x.fillStyle=C.mute;x.font=`500 15px ${FG}`;x.fillText(l,110,y);y=hwrap(x,v,300,y,850,28,fw,v==='—'?C.mute:C.ink);y+=6});
       y+=20;x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(90,y-10);x.lineTo(1150,y-10);x.stroke();y+=16});
     pages.forEach((c,k)=>{const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font=`500 15px ${FG}`;g.fillStyle=C.mute;g.fillText(`${name}　${k+1} / ${pages.length}`,PW/2,PH-50)});
