@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「桐壺」テスト勉強</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 先生の朱ペン添削のように、きびきびと励ます。台本づくりは稽古場の演出ノートのように。
+   IDEA: 縦書きの古文ノートに朱で「／」を入れ、品詞を書き込み、最後に台本へ書き起こす。
+   PICTURE: 縦組みの本文シートと分類図。台本は縦書きの上演台本として組まれる。
+   COLOUR and TYPE: 和紙の白・墨・朱（区切りと誤り）・藍（正解と書き込み）、台本には紫（桐壺の花）。本文は明朝、操作はゴシック。
+   LAYOUT: 広い画面は右に本文・左に設問、狭い画面は本文→設問の縦積み。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ec,#141518);--paper:light-dark(#fffefb,#1d1f24);--ink:light-dark(#1b1b1f,#ecebe6);
+--mute:light-dark(#6b6a66,#9a998f);--line:light-dark(#dcd8cc,#33363d);--tl:light-dark(#8d8a80,#6d6c66);
+--shu:light-dark(#d23a1e,#ff6a4a);--ai:light-dark(#1f4f8f,#86b4f2);--aiw:light-dark(#e6eef9,#1b2a40);--shuw:light-dark(#fbe7e2,#3a1f1a);--gold:#c8961e;
+--mu:light-dark(#6a3d8f,#c7a2ea);--muw:light-dark(#f0e8f7,#2a2035)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+button[disabled]{cursor:default}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,30px) max(3vw,12px) 48px}
+h1{font:800 clamp(30px,5.4vw,46px)/1.08 "Shippori Mincho",serif;margin:0 0 6px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--shu)}
+.range{font:700 18px "Shippori Mincho",serif;margin:0 0 10px;color:var(--ai)}
+.lead{color:var(--mute);margin:0 0 14px;max-width:40em}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px #0004}
+.pad{padding:clamp(14px,2.4vw,24px)}
+.vt{writing-mode:vertical-rl;width:100%;height:var(--h,560px);overflow-x:auto;overflow-y:hidden;padding:22px 18px;font:600 clamp(22px,3vw,28px)/2.35 "Shippori Mincho",serif;letter-spacing:.04em;scrollbar-width:thin}
+.ch{display:inline}.ch.p{color:var(--mute)}
+.g{display:inline-block;position:relative;width:1em;height:.42em;vertical-align:middle;cursor:pointer}
+.g::before{content:"";position:absolute;top:-.4em;bottom:-.4em;left:-.3em;right:-.3em}
+.g::after{content:"";position:absolute;top:50%;left:50%;width:.22em;margin-left:-.11em;border-top:2px dotted var(--line);transition:all .12s}
+.g:hover::after{border-top:2px dotted var(--tl);width:.6em;margin-left:-.3em}
+.g.on::after,.g.ok::after,.g.miss::after,.g.extra::after{width:1.45em;margin-left:-.725em;height:0;border-top:4px solid var(--shu);border-radius:2px;transform:rotate(-22deg)}
+.g.ok::after{border-top-color:var(--ai)}
+.g.fixed{cursor:default}.g.fixed::before{display:none}.g.fixed::after{width:1.45em;margin-left:-.725em;border-top:4px solid var(--ink);border-radius:2px;transform:rotate(-22deg)}
+.sl.fx::after{border-top-color:var(--ink)}
+.g.miss{background:var(--shuw);border-radius:4px}.g.miss::after{border-top:4px dashed var(--shu)}
+.g.extra{background:var(--shuw);border-radius:4px}.g.extra::after{opacity:.35}
+.w{display:inline-block;position:relative;line-height:1.15;border-radius:6px}
+.w .lb{position:absolute;top:0;left:100%;margin-left:.1em;font:500 .42em/1.05 "Zen Kaku Gothic New",sans-serif;color:var(--ai);white-space:nowrap;letter-spacing:0}
+.w.bad .lb{color:var(--shu)}
+.w.bad{text-decoration:underline wavy var(--shu) 1px;text-underline-offset:.3em;text-underline-position:left}
+.w.cur{background:var(--shuw);box-shadow:-3px 0 0 var(--shu)}
+.w.p{color:var(--mute)}
+.w.pk{cursor:pointer}.w.pk:hover{background:var(--aiw)}
+.sl{display:inline-block;position:relative;width:1em;height:.5em;vertical-align:middle}
+.sl::after{content:"";position:absolute;top:50%;left:-.22em;right:-.22em;border-top:3.5px solid var(--shu);border-radius:2px;transform:rotate(-22deg)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin-bottom:10px}
+.hero .vt{--h:300px;font-size:24px;width:min(100%,360px);margin-left:auto}
+.how{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:0;list-style:none}
+.how li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+.how b{color:var(--shu)}.how li.sc b{color:var(--mu)}
+.sec{font:700 20px/1.3 "Shippori Mincho",serif;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec span{font:400 13px "Zen Kaku Gothic New";color:var(--mute)}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.st{position:relative;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:44px;transition:transform .15s,border-color .15s}
+.st:hover{transform:translateY(-2px);border-color:var(--shu)}
+.st .n{font:800 14px "Shippori Mincho",serif;color:var(--shu)}
+.st .tx{display:block;font:600 17px/1.5 "Shippori Mincho",serif;margin:4px 0 6px}
+.st .rk{position:absolute;top:10px;right:12px;font:800 22px "Shippori Mincho",serif;color:var(--ai)}
+.st .rk.S{color:var(--gold)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.note b{color:var(--ai);font-weight:500}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.back{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;padding:0 14px}
+.ttl{font:700 18px "Shippori Mincho",serif;flex:1}
+.stat{display:flex;gap:16px;font-size:12px;color:var(--mute)}
+.stat b{display:block;font:800 22px/1 "Shippori Mincho",serif;color:var(--ink)}
+.stat .cb b{color:var(--shu)}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--shu);transition:width .3s}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"q s";gap:16px;align-items:start}
+.play .s{grid-area:s}.play .q{grid-area:q}
+.qh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.qw{font:800 clamp(28px,4vw,36px)/1.1 "Shippori Mincho",serif}
+.qk{font-weight:700;font-size:17px}
+.trail{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;min-height:28px}
+.trail span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--aiw);color:var(--ai)}
+.trail span.x{background:var(--shuw);color:var(--shu)}
+.trail span.now{background:none;border:1.5px dashed var(--shu);color:var(--shu)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+.tree{display:grid;row-gap:0;column-gap:0;padding:4px 0 2px;overflow-x:auto}
+.nd{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:10px}
+.nd::before{content:"";position:absolute;top:0;left:var(--l,50%);right:var(--r,50%);border-top:1.5px solid var(--tl)}
+.nd::after{content:"";position:absolute;top:0;left:50%;height:10px;border-left:1.5px solid var(--tl)}
+.nd.root{padding-top:0}.nd.root::before,.nd.root::after{display:none}
+.lab{writing-mode:vertical-rl;font-size:12.5px;line-height:1.25;padding:3px 1px;color:var(--ink)}
+.lab small{font-size:10.5px;color:var(--mute)}
+.dn{flex:1 0 9px;width:0;border-left:1.5px solid var(--tl)}
+.dot{flex:1 0 6px;width:0;border-left:1.5px dotted var(--tl)}
+.nd.on>.lab{color:var(--ai);font-weight:700}.nd.on::after,.nd.on>.dn,.nd.on>.dot{border-color:var(--ai)}
+.vb{writing-mode:vertical-rl;display:flex;align-items:center;gap:5px;width:calc(100% - 4px);max-width:50px;min-height:44px;padding:9px 0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);transition:background .12s,border-color .12s}
+.vb:hover{border-color:var(--ink)}
+.vb b{font:700 16px/1.1 "Shippori Mincho",serif;letter-spacing:.06em}
+.vb small{font-size:10.5px;color:var(--mute);line-height:1.1}
+.vb.right{background:var(--aiw);border-color:var(--ai);color:var(--ai)}
+.vb.wrong{background:var(--shuw);border-color:var(--shu);color:var(--shu)}
+.vb.wrong b{text-decoration:line-through}
+.extra-op{margin-top:10px;display:flex;justify-content:flex-end}
+.chip{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:0 14px;font-size:14px}
+.chip.right{background:var(--aiw);border-color:var(--ai);color:var(--ai)}.chip.wrong{background:var(--shuw);border-color:var(--shu);color:var(--shu)}
+.rack{display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.rack .vb{width:50px;flex:none;min-height:110px}
+.rack.sm .vb{min-height:92px}
+.rlbl{font-size:12px;color:var(--mute);margin:12px 0 6px;text-align:right}
+.fb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--shuw)}
+.fb.good{background:var(--aiw)}
+.fb p{margin:0;flex:1;font-size:15px;min-width:12em}
+.fb strong{font-family:"Shippori Mincho",serif;font-size:18px}
+.main{min-height:48px;border:0;border-radius:10px;background:var(--shu);color:#fff;font-weight:700;padding:0 22px;font-size:16px}
+.main.mu{background:var(--mu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:800 44px "Shippori Mincho",serif;color:var(--shu);pointer-events:none;animation:pop .7s ease-out forwards;z-index:9}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-30%) scale(.7)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}to{opacity:0;transform:translate(-50%,-90%)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pop{opacity:0}}
+.jwrap{overflow-x:auto;direction:rtl;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.jt{display:grid;direction:rtl;grid-template-columns:repeat(var(--n),38px);width:max-content}
+.jc{direction:ltr;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0;font-size:13px;text-align:center}
+.jc.g1{font-weight:700;color:var(--shu);background:var(--shuw);letter-spacing:.3em}
+.jc.v{writing-mode:vertical-rl;letter-spacing:.05em}
+.jc.cat{writing-mode:vertical-rl;align-items:center;justify-content:center;min-height:104px;padding:8px 0;font-weight:500}
+.jc .vb{width:32px;min-height:74px;max-width:none}
+.jd .jdh{font:700 17px "Shippori Mincho",serif;margin:4px 0 2px;text-align:right}
+.jd .jdh small{font:400 13px "Zen Kaku Gothic New";color:var(--mute);margin-left:6px}
+.rack .vb[disabled]{opacity:.45;cursor:default}
+.rack .vb.right[disabled]{opacity:1}
+.yomi{display:flex;gap:10px;flex-wrap:wrap}
+.yomi input,.sub input,.fld{flex:1;min-width:10em;min-height:48px;font:500 18px "Zen Kaku Gothic New";padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.yomi input:focus,.sub input:focus,.fld:focus,textarea:focus,select:focus{outline:3px solid var(--ai);outline-offset:1px}
+.yomi input.ok{border-color:var(--ai);color:var(--ai)}.yomi input.ng{border-color:var(--shu);color:var(--shu);text-decoration:line-through}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.sub label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.sub input{font-size:17px;min-width:0}
+.msg{font-size:14px;margin:10px 0 0;min-height:1.4em}.msg.err{color:var(--shu)}.msg.ok{color:var(--ai)}
+@media(max-width:600px){.sub{grid-template-columns:minmax(0,1fr)}}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.mine{-webkit-user-select:none;user-select:none}
+.todos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.todos i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.todos i.on{background:var(--aiw);border-color:var(--ai);color:var(--ai)}
+.todo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.todo .lvn{font:800 18px "Shippori Mincho",serif;color:#fff;background:var(--shu);border-radius:10px;padding:8px 10px}
+.todo.done .lvn{background:var(--ai)}.todo.lock{opacity:.55}.todo.lock .lvn{background:var(--tl)}
+.todo b{display:block;font:700 18px "Shippori Mincho",serif}.todo .stt{font-size:14px;color:var(--mute)}
+.todo.done .stt{color:var(--ai)}
+.todo.bonus{border-color:var(--gold)}.todo.bonus .lvn{background:var(--gold)}
+.tbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+textarea{width:100%;font:500 16px/1.8 "Zen Kaku Gothic New",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+textarea#tr{min-height:240px;font-size:17px}
+.cnt{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;z-index:10;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.todo{grid-template-columns:auto minmax(0,1fr)}.tbtn{grid-column:1/-1}}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;max-width:520px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 20px 50px -20px #000a}
+.dlg-t{font:700 20px "Shippori Mincho",serif;margin:0 0 10px;color:var(--shu)}.dlg-b{margin:0;line-height:1.8}
+.yt{display:grid;direction:rtl;grid-template-columns:54px minmax(96px,150px) 64px;justify-content:center;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper);width:max-content;margin:0 auto;max-width:100%}
+.yc{direction:ltr;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;min-height:58px}
+.yh{background:light-dark(#e4e3df,#2b2d33);letter-spacing:.15em;font-weight:500;border-left:0}
+.yh.f{color:var(--shu)}
+.yv{font:700 18px/1.3 "Shippori Mincho",serif;letter-spacing:.06em;padding:10px 0}
+.yf{padding:0}
+.yf>.yb{writing-mode:vertical-rl;width:100%;height:100%;min-height:64px;border:0;background:var(--shuw);font:700 19px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;padding:8px 0;transition:background .12s,outline-color .12s;outline:2px solid transparent;outline-offset:-4px}
+.yf>.yb:hover{outline-color:var(--shu)}
+.yb.right{background:var(--aiw);color:var(--ai);outline-color:var(--ai)}
+.yb.wrong{background:var(--shu);color:#fff}
+.yn{font-size:12px;color:var(--mute)}
+.yhd{font-size:13px;color:var(--ink);letter-spacing:.1em}
+.ot{display:grid;direction:rtl;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ob{direction:ltr;display:flex;flex-direction:column;align-items:stretch;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden;min-height:44px}
+.ob:hover{border-color:var(--ink)}
+.oh{writing-mode:vertical-rl;margin:0 auto;font:700 17px/1.2 "Shippori Mincho",serif;letter-spacing:.08em;padding:10px 0;min-height:88px;width:100%;display:flex;align-items:center;background:light-dark(#e4e3df,#2b2d33)}
+.od{writing-mode:vertical-rl;font-size:13px;line-height:1.7;padding:10px 6px;height:300px;text-align:start;margin:0 auto}
+.oe{color:var(--shu)}
+.ob.right{border-color:var(--ai);background:var(--aiw)}.ob.right .oh{background:var(--ai);color:#fff}
+.ob.wrong{border-color:var(--shu);background:var(--shuw)}.ob.wrong .oh{background:var(--shu);color:#fff}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center}
+.rank{font:800 clamp(80px,14vw,120px)/1 "Shippori Mincho",serif;color:var(--shu);width:1.15em;text-align:center;border:4px solid currentColor;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;transform:rotate(-8deg)}
+.rank.S{color:var(--gold)}
+.nums{display:flex;gap:26px;flex-wrap:wrap}
+.nums div{font-size:13px;color:var(--mute)}
+.nums b{display:block;font:800 30px/1.1 "Shippori Mincho",serif;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.wd{font:700 18px "Shippori Mincho",serif;white-space:nowrap}
+td .x{color:var(--shu);font-size:13px;display:block}
+tr.ng td.wd{color:var(--shu)}
+/* 読み比べ */
+.qbox{border-left:4px solid var(--mu);background:var(--muw);border-radius:0 10px 10px 0;padding:12px 14px;margin:0 0 14px}
+.qbox b{display:block;font:700 15px "Shippori Mincho",serif;color:var(--mu);margin-bottom:2px}
+.mine{font:500 15px/1.8 "Zen Kaku Gothic New";background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 14px;white-space:pre-wrap}
+.ent{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;gap:8px}
+.ent .eh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select.fld{flex:none;min-width:12em;padding:0 10px}
+.ent label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.x1{border:1px solid var(--line);background:var(--paper);border-radius:8px;min-height:40px;min-width:40px;padding:0 10px;font-size:14px}
+/* 台本 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.tab.on{background:var(--mu);border-color:var(--mu);color:#fff}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.meta2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-bottom:12px}
+@media(max-width:600px){.meta2{grid-template-columns:minmax(0,1fr)}}
+.meta2 label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ln{border:1px solid var(--line);border-left:5px solid var(--mu);border-radius:12px;background:var(--paper);padding:12px;margin-bottom:10px;display:grid;gap:8px}
+.ln.t-narr{border-left-color:var(--ai)}.ln.t-stage{border-left-color:var(--tl)}
+.ln.warn{box-shadow:0 0 0 2px var(--shuw)}
+.lnh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lnh .no{font:800 15px "Shippori Mincho",serif;color:var(--mute);min-width:2.2em}
+.lnh .sp{flex:1}
+.demo{background:light-dark(#fff6d6,#3a3016);border:1.5px solid var(--gold);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}.demo b{color:var(--gold)}
+.ln select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:15px}
+.ln textarea{min-height:68px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pills>span{font-size:12px;color:var(--mute);margin-right:2px}
+.pl{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;min-height:34px;min-width:34px;padding:0 10px;font-size:13px}
+.pl.on{background:var(--mu);border-color:var(--mu);color:#fff}
+.pl[disabled]{opacity:.35}
+.pl.hw.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ln .why{min-height:40px;font-size:15px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.cov{display:grid;gap:8px}
+.cv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+.cv .ch2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cv b{font:800 14px "Shippori Mincho",serif;color:var(--shu)}
+.cv .tg{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--mute)}
+.cv .tg.u{background:var(--muw);color:var(--mu)}.cv .tg.o{background:var(--aiw);color:var(--ai)}.cv .tg.ng{background:var(--shuw);color:var(--shu)}
+.cv .gs{font:500 14px/1.7 "Shippori Mincho",serif;color:var(--ink);margin:4px 0 0}
+.cv details{margin-top:6px;font-size:14px}.cv summary{cursor:pointer;color:var(--ai);min-height:32px}
+.cv .om{min-height:40px;font-size:14px;margin-top:6px;width:100%}
+.scr{writing-mode:vertical-rl;height:var(--h,600px);overflow-x:auto;overflow-y:hidden;padding:26px 22px;font:600 19px/2.1 "Shippori Mincho",serif;letter-spacing:.04em}
+.scr h2{font:800 26px/1.4 "Shippori Mincho",serif;margin:0 0 0 1.4em}
+.scr .grp{font:500 14px "Zen Kaku Gothic New";color:var(--mute);margin-left:1.6em}
+.sl2{margin:0 0 0 .7em;padding:0;display:block}
+.sl2 .who{font-weight:800;color:var(--mu)}
+.sl2.narr .who{color:var(--ai)}
+.sl2.stage{color:var(--mute);font-size:16px;padding-top:3em}
+.issues{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.issues li{background:var(--shuw);border-radius:10px;padding:10px 12px;font-size:15px}
+.issues li.ok{background:var(--aiw);color:var(--ai)}
+.issues button{margin-left:6px}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr);grid-template-areas:"s" "q"}.play .vt{--h:330px}}
+@media(max-width:600px){.hero,.res{grid-template-columns:minmax(0,1fr)}.hero .vt{margin:0 auto;width:100%}.rank{margin:0 auto}.stat{width:100%;justify-content:space-between}.lab{font-size:11.5px}.vb b{font-size:15px}.rack .vb{width:44px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute);font:400 12px "Zen Kaku Gothic New"}}
+/* 部屋・共同編集 */
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 14px}
+@media(max-width:600px){.roles{grid-template-columns:minmax(0,1fr)}}
+.rc{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.rc.on{border-color:var(--mu);background:var(--muw)}
+.rc .n{font-size:13px;color:var(--mute)}.rc b{font:700 19px "Shippori Mincho",serif}.rc span:last-child{font-size:14px;color:var(--mute)}
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.prof{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+select.fld{padding:0 10px}
+.roomhd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;margin-bottom:6px}
+@media(max-width:720px){.roomhd{grid-template-columns:minmax(0,1fr)}}
+.code{font:800 30px/1 "Shippori Mincho",serif;letter-spacing:.18em;color:var(--mu)}
+.mem{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
+.mem li{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px}
+.mem li.me{border-color:var(--mu);font-weight:700}
+.bar .mem{margin:0}
+.todos i.gp.on{background:var(--muw);border-color:var(--mu);color:var(--mu)}
+.by{font-size:12px;color:var(--mute)}
+.memo{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--mu);margin-top:16px}
+.memo textarea,.memo input{font-weight:500;color:var(--ink)}
+.hintbox{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px;background:var(--bg)}
+.hintbox summary{font-weight:700;color:var(--mu);min-height:36px;display:flex;align-items:center;cursor:pointer}
+.subj{margin:4px 0 10px;font-size:15px}.subj b{color:var(--mu);margin-right:8px}
+.gl{font-size:15px}.gl th{font:600 16px "Shippori Mincho",serif;color:var(--ink);white-space:nowrap;width:1%;padding:5px 12px 5px 0}.gl td{padding:5px 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}}
+.mine.tx{font-family:"Shippori Mincho",serif;font-size:16px;border-left:4px solid var(--mu)}
+.mine .nm{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+.mybox{margin-top:12px}.mybox .mine{background:none;padding:0}
+.ln select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:15px}
+
+/* ---------- テスト勉強アプリ用 ---------- */
+.prof1{max-width:360px;margin-top:6px}
+.sumrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.sum b{display:block;font:800 26px "Shippori Mincho",serif;color:var(--shu)}.sum span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.scn{text-align:left;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--mu);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.scn .n{font-size:12px;color:var(--mute)}.scn b{font:700 18px "Shippori Mincho",serif}.scn .stt{font-size:13px;color:var(--mute)}
+.scn.done .stt{color:var(--ai)}.scn.lock{opacity:.6}
+.qq{font:600 18px/1.7 "Shippori Mincho",serif;margin:6px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;font-size:16px;color:var(--ink)}
+.opt .ok{font:800 16px "Shippori Mincho",serif;color:var(--mute);width:1.8em;height:1.8em;display:grid;place-items:center;border-radius:50%;background:var(--bg)}
+.opt:not([disabled]):hover{border-color:var(--shu)}
+.opt.right{background:var(--aiw);border-color:var(--ai)}.opt.right .ok{background:var(--ai);color:#fff}
+.opt.wrong{background:var(--shuw);border-color:var(--shu)}.opt.wrong .ok{background:var(--shu);color:#fff}
+.opt[disabled]{cursor:default;color:var(--ink)}
+.ch.bl{text-decoration:underline 3px var(--shu);text-underline-offset:6px;color:var(--shu)}
+.tq{--h:520px}
+.mq{margin-bottom:10px}.mq .qq{margin:4px 0}.mq-a{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 8px;font-size:15px}.mq-a .x{color:var(--shu)}.mq-a .o{color:var(--ai);font-weight:700}
+.rank.sc{font-size:clamp(36px,6vw,50px);width:3.4em;border-width:3px}.rank.sc small{font-size:.5em;color:var(--mute)}
+.gen{font:500 17px/1.9 "Shippori Mincho",serif;margin:4px 0 0}
+.cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.tcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tcard .th{font:700 16px "Shippori Mincho",serif;color:var(--mu);margin-bottom:6px}
+.tcard .tb{font:500 16px/1.9 "Shippori Mincho",serif;white-space:pre-wrap;-webkit-user-select:none;user-select:none}
+.tcard.me{border-left:4px solid var(--shu)}.tcard.me .th{color:var(--shu)}
+.tcard.kk .tb{font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;color:var(--mute)}
+.wq{display:grid;gap:8px;margin-bottom:18px}.wq>b{font:700 16px "Shippori Mincho",serif}
+.wq .pl{font-size:14px;min-height:40px;padding:0 14px}
+.gen,.tcard .tb,.qq{-webkit-user-select:none;user-select:none}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* ---------- 本文（『源氏物語』桐壺「若宮の成長」：教科書の角田光代訳の範囲）----------
+   書式：語/品詞.詳細 。動詞は 動.行種類.活用形[.尊|.謙|.丁][.本|.補]、助動詞は 助動.意味.活用形.基本形、
+   助詞は 助.種類.用法[.係|.結]。「注n」は NOTES の補足。 */
+const STAGES=[
+"月日/名 経/動.ハ下二.用 て/助.接続.単純 、 若宮/名 参り/動.ラ四.用.謙.本 たまひ/動.ハ四.用.尊.補 ぬ/助動.完了.終.ぬ 。",
+"いとど/副 この/連体 世/名 の/助.格.体修 もの/名 なら/助動.断定.未.なり ず/助動.打消.用.ず 清らに/形動.ナリ.用 およすげ/動.ガ下二.用 たまへ/動.ハ四.已.尊.補 れ/助動.完了.已.り ば/助.接続.順接確定 、 いと/副 ゆゆしう/形.シク.用.ウ音 思し/動.サ四.用.尊.本 たり/助動.存続.終.たり 。",
+"明くる/動.カ下二.体 年/名 の/助.格.体修 春/名 、 坊/名 定まり/動.ラ四.用 たまふ/動.ハ四.体.尊.補 に/助.格.時間 も/助.係.強意 、 いと/副 引き越さ/動.サ四.未.複 まほしう/助動.希望.用.まほし.ウ音 思せ/動.サ四.已.尊.本 ど/助.接続.逆接確定 、",
+"御後見/名 す/動.サ変.終 べき/助動.当然.体.べし 人/名 も/助.係.強意 なく/形.ク.用 、 また/副.注2 世/名 の/助.格.主格 うけひく/動.カ四.終 まじき/助動.打消推量.体.まじ こと/名 なり/助動.断定.用.なり けれ/助動.過去.已.けり ば/助.接続.順接確定 、",
+"なかなか/副 危く/形.ク.用 思し憚り/動.ラ四.用.尊.本.複 て/助.接続.単純 、 色/名 に/助.格.場所 も/助.係.強意 出ださ/動.サ四.未 せ/助動.尊敬.用.す.注3 たまは/動.ハ四.未.尊.補 ず/助動.打消.用.ず なり/動.ラ四.用 ぬる/助動.完了.体.ぬ を/助.接続.単純 、",
+"「 さばかり/副 思し/動.サ四.用.尊.本 たれ/助動.存続.已.たり ど/助.接続.逆接確定 、 限り/名 こそ/助.係.強意.係 あり/動.ラ変.用 けれ/助動.詠嘆.已.けり.結 」 と/助.格.引用 世人/名 も/助.係.強意 聞こえ/動.ヤ下二.用.謙.本 、 女御/名 も/助.係.強意 御心/名 落ちゐ/動.ワ上一.用.複 たまひ/動.ハ四.用.尊.補 ぬ/助動.完了.終.ぬ 。",
+"かの/連体 御祖母/名 北の方/名 、 慰む/動.マ四.体 方/名 なく/形.ク.用 思し沈み/動.マ四.用.尊.本.複 て/助.接続.単純 、",
+"おはす/動.サ変.終.尊.本 らむ/助動.現在推量.体.らむ 所/名 に/助.格.場所 だに/助.副.最小限 尋ね行か/動.カ四.未.複 む/助動.意志.終.む と/助.格.引用 願ひ/動.ハ四.用 たまひ/動.ハ四.用.尊.補 し/助動.過去.体.き しるし/名 に/助動.断定.用.なり や/助.係.疑問.係.注4 、",
+"つひに/副 亡せ/動.サ下二.用 たまひ/動.ハ四.用.尊.補 ぬれ/助動.完了.已.ぬ ば/助.接続.順接確定 、 また/副 これ/代 を/助.格.対象 悲しび/動.バ上二.用 思す/動.サ四.体.尊.本 こと/名 限りなし/形.ク.終 。",
+"御子/名 六つ/名 に/助.格.結果 なり/動.ラ四.用 たまふ/動.ハ四.体.尊.補 年/名 なれ/助動.断定.已.なり ば/助.接続.順接確定 、 この/連体 たび/名 は/助.係.提示 思し知り/動.ラ四.用.尊.本.複 て/助.接続.単純 恋ひ泣き/動.カ四.用.複 たまふ/動.ハ四.終.尊.補 。",
+"年ごろ/名 馴れ睦び/動.バ上二.用.複 きこえ/動.ヤ下二.用.謙.補 たまひ/動.ハ四.用.尊.補 つる/助動.完了.体.つ を/助.格.対象 、 見/動.マ上一.用 たてまつり/動.ラ四.用.謙.補 置く/動.カ四.体 悲しび/名 を/助.格.対象 なむ/助.係.強意.係 、 返す返す/副 のたまひ/動.ハ四.用.尊.本 ける/助動.過去.体.けり.結 。",
+"今/名 は/助.係.提示 内裏/名 に/助.格.場所 のみ/助.副.限定 さぶらひ/動.ハ四.用.謙.本 たまふ/動.ハ四.終.尊.補 。",
+"七つ/名 に/助.格.結果 なり/動.ラ四.用 たまへ/動.ハ四.已.尊.補 ば/助.接続.順接確定 、 読書始め/名 など/助.副.例示 せ/動.サ変.未 させ/助動.使役.用.さす.注5 たまひ/動.ハ四.用.尊.補 て/助.接続.単純 、",
+"世/名 に/助.格.場所 知ら/動.ラ四.未 ず/助動.打消.用.ず 聡う/形.ク.用.ウ音 賢く/形.ク.用 おはすれ/動.サ変.已.尊.補 ば/助.接続.順接確定 、 あまり/副 恐ろしき/形.シク.体 まで/助.副.程度 御覧ず/動.サ変.終.尊.本 。",
+"「 今/名 は/助.係.提示 誰れ/代 も/助.係.強意 誰れ/代 も/助.係.強意 え/副.注1 憎み/動.マ四.用 たまは/動.ハ四.未.尊.補 じ/助動.打消推量.終.じ 、 母君/名 なく/形.ク.用 て/助.接続.単純 だに/助.副.最小限 らうたう/形.ク.用.ウ音 し/動.サ変.用 たまへ/動.ハ四.命.尊.補 」 と/助.格.引用 て/助.接続.単純 、",
+"弘徽殿/名 など/助.副.例示 に/助.格.場所 も/助.係.強意 渡ら/動.ラ四.未 せ/助動.尊敬.用.す たまふ/動.ハ四.体.尊.補 御供/名 に/助.格.時間 は/助.係.提示 、 やがて/副 御簾/名 の/助.格.体修 内/名 に/助.格.場所 入れ/動.ラ下二.用 たてまつり/動.ラ四.用.謙.補 たまふ/動.ハ四.終.尊.補 。",
+"いみじき/形.シク.体 武士/名 、 仇敵/名 なり/助動.断定.終.なり とも/助.接続.逆接仮定 、 見/動.マ上一.用 て/助.接続.単純 は/助.係.強意 うち笑ま/動.マ四.未.複 れ/助動.自発.用.る ぬ/助動.強意.終.ぬ べき/助動.推量.体.べし さま/名 の/助.格.主格 し/動.サ変.用 たまへ/動.ハ四.已.尊.補 れ/助動.存続.已.り ば/助.接続.順接確定 、 え/副.注1 さし放ち/動.タ四.用.複 たまは/動.ハ四.未.尊.補 ず/助動.打消.終.ず 。",
+"女皇女/名 たち/接尾 二ところ/名 、 この/連体 御腹/名 に/助.格.場所 おはしませ/動.サ四.已.尊.本 ど/助.接続.逆接確定 、 なずらひ/動.ハ四.用 たまふ/動.ハ四.終.尊.補 べき/助動.可能.体.べし だに/助.副.類推 ぞ/助.係.強意.係 なかり/形.ク.用 ける/助動.過去.体.けり.結 。",
+"御方々/名 も/助.係.強意 隠れ/動.ラ下二.用 たまは/動.ハ四.未.尊.補 ず/助動.打消.用.ず 、 今/名 より/助.格.起点 なまめかしう/形.シク.用.ウ音 恥づかしげに/形動.ナリ.用 おはすれ/動.サ変.已.尊.補 ば/助.接続.順接確定 、",
+"いと/副 をかしう/形.シク.用.ウ音 うちとけ/動.カ下二.未.複 ぬ/助動.打消.体.ず 遊び種/名 に/助.格.資格 、 誰れ/代 も/助.係.強意 誰れ/代 も/助.係.強意 思ひ/動.ハ四.用 きこえ/動.ヤ下二.用.謙.補 たまへ/動.ハ四.已.尊.補 り/助動.存続.終.り 。",
+"わざと/副 の/助.格.体修 御学問/名 は/助.係.提示 さる/連体 もの/名 にて/助.格.資格 、 琴笛/名 の/助.格.体修 音/名 に/助.格.手段 も/助.係.強意 雲居/名 を/助.格.対象 響かし/動.サ四.用 、",
+"すべて/副 言ひ続け/動.カ下二.未.複 ば/助.接続.順接仮定 、 ことごとしう/形.シク.用.ウ音 、 うたて/副 ぞ/助.係.強意.係 なり/動.ラ四.用 ぬ/助動.強意.終.ぬ べき/助動.推量.体.べし 人/名 の/助.格.体修 御さま/名 なり/助動.断定.用.なり ける/助動.過去.体.けり.結 。"];
+const NOTES={
+注1:'「え〜打消」で不可能（〜できない）を表す',
+注2:'接続詞とする説もある',
+注3:'「せたまふ」は尊敬＋尊敬の最高敬語。主語は帝',
+注4:'結び（「あらむ」など）が省略されている',
+注5:'帝が若宮に読書始めを「させる」と取って使役とした。「せさせたまふ」を最高敬語（尊敬）と取る説もある'};
+
+/* 場面（比べ読みの単位）：a〜b は段の番号（0から） */
+const SCENES=[
+ {t:'若宮の参内と、東宮決め',a:0,b:5},
+ {t:'祖母北の方の死',a:6,b:10},
+ {t:'宮中で育つ若宮',a:11,b:15},
+ {t:'だれもが心ひかれる若宮',a:16,b:21}];
+
+/* 著作権の保護期間が終わった訳（場面ごと） */
+const TRANS=[
+ {name:'与謝野晶子',short:'与謝野訳',scenes:[
+  '幾月かののちに第二の皇子が宮中へおはいりになった。ごくお小さい時ですらこの世のものとはお見えにならぬ御美貌の備わった方であったが、今はまたいっそう輝くほどのものに見えた。その翌年立太子のことがあった。帝の思召しは第二の皇子にあったが、だれという後見の人がなく、まただれもが肯定しないことであるのを悟っておいでになって、かえってその地位は若宮の前途を危険にするものであるとお思いになって、御心中をだれにもお洩らしにならなかった。東宮におなりになったのは第一親王である。この結果を見て、あれほどの御愛子でもやはり太子にはおできにならないのだと世間も言い、弘徽殿の女御も安心した。',
+  'その時から宮の外祖母の未亡人は落胆して更衣のいる世界へ行くことのほかには希望もないと言って一心に御仏の来迎を求めて、とうとう亡くなった。帝はまた若宮が祖母を失われたことでお悲しみになった。これは皇子が六歳の時のことであるから、今度は母の更衣の死に逢った時とは違い、皇子は祖母の死を知ってお悲しみになった。今まで始終お世話を申していた宮とお別れするのが悲しいということばかりを未亡人は言って死んだ。',
+  'それから若宮はもう宮中にばかりおいでになることになった。七歳の時に書初めの式が行なわれて学問をお始めになったが、皇子の類のない聡明さに帝はお驚きになることが多かった。\n「もうこの子をだれも憎むことができないでしょう。母親のないという点だけででもかわいがっておやりなさい」\n　と帝はお言いになって、弘徽殿へ昼間おいでになる時もいっしょにおつれになったりしてそのまま御簾の中にまでもお入れになった。',
+  'どんな強さ一方の武士だっても仇敵だってもこの人を見ては笑みが自然にわくであろうと思われる美しい少童でおありになったから、女御も愛を覚えずにはいられなかった。この女御は東宮のほかに姫宮をお二人お生みしていたが、その方々よりも第二の皇子のほうがおきれいであった。姫宮がたもお隠れにならないで賢い遊び相手としてお扱いになった。学問はもとより音楽の才も豊かであった。言えば不自然に聞こえるほどの天才児であった。']},
+ {name:'谷崎潤一郎',short:'谷崎訳',scenes:[
+  '月日が過ぎて、若宮が内裏へお上りになりました。いよいよこの世のものでないようにお綺麗に、大きくおなりになりましたので、薄気味悪くさえお思いになります。明くる年の春春宮が定まり給う時にも、このお方に一の御子を越えさせたくお思いになりましたけれども、おん後見をする人もなく、また世間も承知しそうにないことなので、かえってために悪いであろうと懸念なされて気振りにもお出しにならずにしまったのを、あんなに可愛がっていらっしゃっても、ものには際限があるのだと、世の人々も噂を申し、女御も安心なさるのでした。',
+  'かの祖母君の北の方は、慰む術もなく憂いに沈んでいらっしゃって亡き人のおられる所へでも尋ねて行きたいと祈っておられた験があったのでしょうか、とうとうお亡くなりなされましたので、またこれを限りなくお悔みになります。御子が六つにおなりになった年ですから、今度は様子がお分りになるので、恋い慕うてお泣きになります。祖母君も、年ごろ自分に馴れ親しんでおられたのを、みすみすあとにお残し申してこの世に暇を告げる悲しさを、繰り返して仰せになったのでした。',
+  'もうそれからは、若宮は内裏にばかりいらっしゃいます。七つになられましたので読書始などをなさいましたが、たぐいなく聡く、賢いので、恐ろしいようにお思いになります。「今は誰も誰も憎むことはできまい、せめて母君のいない後だけでも、可愛がってお上げなさい」とおっしゃって、弘徽殿などへお渡りになる時にもお供にお連れになり、そのまま御簾のうちへお入れになります。',
+  '猛き武士や仇敵でも、見れば微笑まずにはいられないお姿なので、女御もよう知らぬ顔もなさいません。実はこの方のおん腹にも、女御子たちが二所いらっしゃいますが、とても比べものにもならないのでした。多くの女御更衣のおん方々も、この若宮に対しては、恥かしがって隠れなどはなさいません。今からなまめかしく、様子ありげでいらっしゃいますので、面白いようで気の置ける遊び相手であると、誰も誰も思っていらっしゃいます。正式の御学問はいうまでもなく、琴笛の稽古をなすっても、空までひびく音色を出されますし、すべて一つ一つ数えて行くと、あまりことごとしくて嘘らしくなるくらいに、才能のめでたいお方なのでした。']}];
+const KAKUTA='角田光代';
+
+/* 訳のヒント：段ごとの主語と、語の意味 */
+const SUBJ=[
+'月日がたち、若宮（のちの光源氏）が宮中に参上する。「参り」は行き先の帝を高める謙譲語。',
+'前半「およすげたまへ」の主語は若宮。後半「思したり」の主語は帝。',
+'翌年の春、東宮（皇太子）を決める場面。「思せ」の主語は帝。',
+'帝が若宮を東宮にできない理由が、二つ書かれている。',
+'主語は帝。かえって若宮の身が危ないと考えて、その気持ちを表に出さなかった。',
+'「」の中は世間の人の言葉。最後の「御心落ちゐたまひぬ」の主語は女御（弘徽殿女御）。',
+'主語は若宮の祖母（亡き桐壺更衣の母）。娘を亡くして悲しみに沈んでいる。',
+'「おはすらむ所」＝亡き娘（桐壺更衣）がいるだろう所。祖母はそこへ行きたいと願っていた。',
+'前半の主語は祖母。後半「悲しび思す」の主語は帝。',
+'若宮は六歳。今度（祖母の死）は、何が起きたかがわかって泣く。',
+'主語は祖母。長年なついてくれた若宮を残して死ぬ悲しさを、何度も口にした。',
+'主語は若宮。これからは宮中で暮らす。',
+'若宮が七歳になり、帝が読書始めの儀式をさせる。',
+'前半の主語は若宮。「御覧ず」の主語は帝。',
+'「」の中は帝の言葉。弘徽殿女御たちに、若宮をかわいがるよう頼んでいる。',
+'主語は帝。弘徽殿へ行くときも若宮を連れて行き、御簾の中に入れる。',
+'若宮のかわいらしさに、弘徽殿女御も若宮を突き放せない。',
+'弘徽殿女御にも皇女が二人いるが、若宮には及ばない。',
+'ほかの女御・更衣たちも、若宮からは隠れない。若宮は幼いのに優美で立派。',
+'女御・更衣たちが、若宮をどう思っているか。',
+'若宮の才能（学問と音楽）。',
+'語り手のまとめ。すべて書き並べると、大げさで嫌みになってしまうほどだ。'];
+const GLOSS=[
+[['月日経て','月日がたって'],['若宮','幼い皇子（のちの光源氏）'],['参り','参上し（宮中へ行く）'],['たまひぬ','〜なさった']],
+[['いとど','ますます'],['この世のものならず','この世のものとは思えないほど'],['清らに','気品があって美しく'],['およすげ','成長し'],['ゆゆしう','不吉なほどに'],['思したり','お思いになっている']],
+[['明くる年','翌年'],['坊','東宮（皇太子）'],['定まり','決まり'],['引き越さ','（第一皇子を）飛び越えさせ'],['まほしう','〜たい'],['思せど','お思いになるが']],
+[['御後見','後ろ盾'],['すべき','するはずの'],['世','世間'],['うけひく','承知する'],['まじき','〜しそうにない']],
+[['なかなか','かえって'],['危く','危ない'],['思し憚り','ご遠慮なさり'],['色','顔色・そぶり'],['出ださせたまはず','お出しにならない']],
+[['さばかり','あれほど'],['限りこそありけれ','限度があったのだなあ'],['世人','世間の人'],['聞こえ','申し上げ'],['御心落ちゐ','安心し']],
+[['かの','あの'],['御祖母北の方','（若宮の）祖母である北の方'],['慰む方なく','心を慰めるすべもなく'],['思し沈み','悲しみに沈みなさって']],
+[['おはすらむ所','（亡き娘が）いらっしゃるだろう所'],['だに','せめて〜だけでも'],['尋ね行かむ','訪ねて行こう'],['しるし','効き目・ご利益'],['にや','〜であろうか']],
+[['つひに','とうとう'],['亡せ','亡くなり'],['悲しび思す','悲しくお思いになる'],['限りなし','この上ない']],
+[['御子','若宮'],['このたび','今度（祖母の死）'],['思し知り','（死の意味が）おわかりになり'],['恋ひ泣き','恋い慕って泣き']],
+[['年ごろ','長年'],['馴れ睦び','慣れ親しみ'],['きこえたまひつる','（若宮に）〜申し上げなさった'],['見たてまつり置く','（若宮を）お残し申し上げる'],['返す返す','くり返し'],['のたまひ','おっしゃっ']],
+[['今は','今では'],['内裏','宮中'],['のみ','〜ばかり'],['さぶらひ','お仕えし']],
+[['読書始め','初めて漢籍を学ぶ儀式'],['せさせたまひ','おさせになり']],
+[['世に知らず','世に例がないほど'],['聡う','聡明で'],['あまり','あまりにも'],['恐ろしき','恐ろしい（不吉に感じる）'],['御覧ず','ご覧になる']],
+[['誰れも誰れも','だれもかれも'],['え〜じ','〜できないだろう'],['母君なくてだに','せめて母がいないということだけでも'],['らうたう','かわいらしく'],['したまへ','〜してください']],
+[['弘徽殿','弘徽殿女御のいる殿舎'],['渡らせたまふ','お出かけになる'],['御供','お供'],['やがて','そのまま'],['御簾','すだれ'],['入れたてまつり','お入れ申し上げ']],
+[['いみじき','勇猛な'],['武士','武人'],['仇敵','かたき'],['なりとも','〜であっても'],['うち笑まれぬべき','思わずほほえんでしまいそうな'],['さし放ち','突き放し']],
+[['女皇女たち','皇女たち'],['二ところ','お二人'],['この御腹','弘徽殿女御のお子として'],['なずらひ','肩を並べ'],['だに','〜さえ']],
+[['御方々','女御・更衣の方々'],['隠れたまはず','（若宮から）隠れなさらない'],['今より','今から（幼いうちから）'],['なまめかしう','優美で'],['恥づかしげに','（こちらが気後れするほど）立派で']],
+[['をかしう','興味深く'],['うちとけぬ','気を許せない'],['遊び種','遊び相手'],['思ひきこえたまへり','お思い申し上げていらっしゃる']],
+[['わざとの','正式の'],['御学問','（漢学の）ご学問'],['さるものにて','言うまでもなく'],['琴笛','琴や笛'],['雲居','宮中（空）'],['響かし','響かせ']],
+[['すべて','全部'],['言ひ続けば','言い続けるならば'],['ことごとしう','大げさで'],['うたて','嫌みに・いやな感じに'],['人の御さま','（若宮の）ご様子']]];
+
+/* テスト対策問題（四択）。c[0]が正解（画面では並べかえて出す）。w は本文で傍線を引く語 */
+const QS=[
+[{w:'参り',q:'「参り」の敬語の種類と、だれへの敬意か。',c:['謙譲語で、帝への敬意','尊敬語で、若宮への敬意','謙譲語で、若宮への敬意','丁寧語で、読者への敬意'],e:'「参る」は「（宮中へ）参上する」の謙譲語。行き先の宮中にいる帝を高めている。地の文なので作者からの敬意。'},
+ {w:'ぬ',q:'「たまひぬ」の「ぬ」の文法的説明として正しいものはどれか。',c:['完了の助動詞「ぬ」の終止形','打消の助動詞「ず」の連体形','完了の助動詞「ぬ」の連体形','ナ変動詞の活用語尾'],e:'連用形「たまひ」についているので完了の「ぬ」。文末なので終止形。打消「ず」の連体形「ぬ」は未然形につく。'},
+ {w:'経',q:'「経て」の読みを現代仮名遣いで答えよ。',c:['へて','けいて','たって','ふて'],e:'「経（ふ）」はハ行下二段動詞。連用形は「へ」なので「へて」。'}],
+[{w:'およすげ',q:'「およすげ」の意味として正しいものはどれか。',c:['成長する','老けこむ','おとなしくなる','病気になる'],e:'「およすぐ」は「成長する・大人びる」。'},
+ {w:'ゆゆしう',q:'「ゆゆしう」の意味として最も適当なものはどれか。',c:['不吉なほどだ','すばらしい','たいそう気の毒だ','ばかばかしい'],e:'「ゆゆし」はもとは「不吉だ・恐ろしい」。若宮が美しすぎて、早死にするのではと不吉に感じている。'},
+ {w:'れ',q:'「たまへれば」の「れ」の文法的説明として正しいものはどれか。',c:['完了の助動詞「り」の已然形','受身の助動詞「る」の已然形','自発の助動詞「る」の連用形','尊敬の助動詞「る」の未然形'],e:'四段動詞「たまふ」の已然形（エ段）についているので「り」。「る」は未然形（ア段）につく。「り」は「サ未四已（さみしい）」につくと覚える。'}],
+[{w:'坊',q:'「坊」の意味として正しいものはどれか。',c:['東宮（皇太子）','僧侶','寺','幼い子ども'],e:'「坊」は東宮坊の略で、皇太子のこと。「坊定まりたまふ」＝皇太子がお決まりになる。'},
+ {w:'引き越さまほしう',q:'「引き越さまほしう」の訳として最も適当なものはどれか。',c:['（兄を）飛び越えさせたい','引っ越しをさせたい','追い越されたくない','引き下がりたい'],e:'帝は、第一皇子を飛び越えて若宮を東宮にしたいと思った。「まほし」は希望。'},
+ {w:'まほしう',q:'「まほしう」の文法的説明として正しいものはどれか。',c:['希望の助動詞「まほし」の連用形のウ音便','希望の助動詞「まほし」の終止形','推量の助動詞「べし」の連用形','形容詞「まほし」の連用形'],e:'「まほしく」が「まほしう」に変わったウ音便。下の「思せ」（用言）に続くので連用形。'}],
+[{w:'後見',q:'「後見」の読みを現代仮名遣いで答えよ。',c:['うしろみ','こうけん','ごけん','のちみ'],e:'「後見（うしろみ）」は世話をして支える人、後ろ盾。'},
+ {w:'うけひく',q:'「うけひく」の意味として正しいものはどれか。',c:['承知する','受け取る','引き受けて働く','反対する'],e:'「うけひく」は「承知する・同意する」。'},
+ {w:'まじき',q:'「まじき」の意味として最も適当なものはどれか。',c:['打消推量','打消意志','不可能','禁止'],e:'主語は「世（世間）」で、自分以外の動作なので打消推量（〜しそうにない）。'}],
+[{w:'なかなか',q:'「なかなか」の意味として正しいものはどれか。',c:['かえって','簡単には','たいそう','中途半端に'],e:'古文の「なかなか」は「かえって・むしろ」。東宮にすると、かえって若宮の身が危ないと考えた。'},
+ {w:'色にも出ださせたまはず',q:'「色にも出ださせたまはず」の訳として最も適当なものはどれか。',c:['顔色にもお出しにならないで','色のついた着物もお出しにならないで','恋心を表に出させなさらないで','人に言わせなさらないで'],e:'「色」は顔色・そぶり。「せたまふ」は最高敬語で、主語は帝。'},
+ {w:'せ',q:'「出ださせたまはず」の「せ」の文法的説明として正しいものはどれか。',c:['尊敬の助動詞「す」の連用形','使役の助動詞「す」の連用形','サ変動詞「す」の未然形','過去の助動詞「き」の未然形'],e:'下に尊敬の「たまふ」があり、帝が自分で「出さない」のだから尊敬。「せたまふ」は最高敬語。'}],
+[{w:'けれ',q:'「限りこそありけれ」の「けれ」の文法的説明として正しいものはどれか。',c:['詠嘆の助動詞「けり」の已然形','過去の助動詞「けり」の連体形','詠嘆の助動詞「けり」の連体形','形容詞の活用語尾'],e:'係助詞「こそ」の結びで已然形。「限度があったのだなあ」と、世間の人が気づいた気持ち（詠嘆）。'},
+ {w:'聞こえ',q:'「世人も聞こえ」の「聞こえ」の説明として正しいものはどれか。',c:['「言ふ」の謙譲語で、帝への敬意','「聞く」の尊敬語で、世人への敬意','「言ふ」の尊敬語で、世人への敬意','「聞こえる」という意味で、敬意はない'],e:'「聞こゆ」は「言ふ」の謙譲語「申し上げる」。帝のことをうわさ申し上げている。'},
+ {w:'さばかり',q:'「さばかり」の意味として正しいものはどれか。',c:['あれほど','それだけ','ちょうどその時','しばらくの間'],e:'「さ（そのように）＋ばかり（程度）」で「あれほど・それほど」。'},
+ {w:'御心落ちゐたまひぬ',q:'「御心落ちゐたまひぬ」の訳として最も適当なものはどれか。',c:['安心なさった','がっかりなさった','気を失いなさった','落ち着きをなくしなさった'],e:'「心落ちゐる」は「心が落ち着く・安心する」。若宮が東宮にならなかったので、女御は安心した。'}],
+[{w:'御祖母北の方',q:'「かの御祖母北の方」とはだれのことか。',c:['若宮の祖母（亡き桐壺更衣の母）','帝の母','弘徽殿女御の母','若宮の乳母'],e:'若宮の母・桐壺更衣の母。若宮の祖母にあたる。'},
+ {w:'慰む方なく',q:'「慰む方なく」の訳として最も適当なものはどれか。',c:['心を慰めるすべもなく','慰めてくれる方角もなく','慰めてくれる方もいなくて','慰めることを好まず'],e:'「方」は「方法・すべ」。「慰む」は「心が晴れる」。'}],
+[{w:'らむ',q:'「おはすらむ所」の「らむ」の文法的説明として正しいものはどれか。',c:['現在推量の助動詞「らむ」の連体形','完了の助動詞「り」の未然形＋推量の助動詞「む」','現在推量の助動詞「らむ」の終止形','過去推量の助動詞「けむ」の連体形'],e:'サ変動詞「おはす」の終止形についているので「らむ」。下の体言「所」に続くので連体形。'},
+ {w:'だに',q:'「おはすらむ所にだに」の「だに」の意味として正しいものはどれか。',c:['せめて〜だけでも（最小限の希望）','〜さえ（類推）','〜までも（添加）','〜だけ（限定）'],e:'下に意志の「む」（尋ね行かむ）があるので、最小限の希望「せめて〜だけでも」。'},
+ {w:'行かむ',q:'「尋ね行かむ」の「む」の意味として正しいものはどれか。',c:['意志','推量','婉曲','適当'],e:'祖母が自分のことを言い、「と願ひ」と続くので意志（〜しよう）。'},
+ {w:'しるしにや',q:'「しるしにや」のあとに省略されている語として最も適当なものはどれか。',c:['あらむ','ありけり','なりけり','何も省略されていない'],e:'係助詞「や」の結びが省略されている。「に（断定）や（あらむ）」＝「〜であろうか」。'}],
+[{w:'亡せ',q:'「亡せ」の読みを現代仮名遣いで答えよ。',c:['うせ','なせ','ぼうせ','ほろぼせ'],e:'「亡す（うす）」はサ行下二段動詞「亡くなる」。'},
+ {w:'ぬれ',q:'「亡せたまひぬれば」の「ぬれ」の文法的説明として正しいものはどれか。',c:['完了の助動詞「ぬ」の已然形','打消の助動詞「ず」の已然形','完了の助動詞「ぬ」の連体形','ナ変動詞の活用語尾'],e:'連用形「たまひ」につくので完了「ぬ」。「ば」に続くので已然形「ぬれ」。打消「ず」の已然形は「ね」。'},
+ {w:'悲しび思す',q:'「悲しび思す」の主語はだれか。',c:['帝','若宮','祖母北の方','弘徽殿女御'],e:'祖母が亡くなったことを、帝がまたこの上なく悲しくお思いになった。'}],
+[{w:'なれ',q:'「年なれば」の「なれ」の文法的説明として正しいものはどれか。',c:['断定の助動詞「なり」の已然形','伝聞推定の助動詞「なり」の已然形','動詞「なる」の已然形','形容動詞の活用語尾'],e:'体言「年」についているので断定の「なり」。「ば」に続くので已然形。'},
+ {w:'思し知りて',q:'「思し知りて」の訳として最も適当なものはどれか。',c:['（祖母の死を）おわかりになって','思い出しなさって','ご存じないままで','人に知らせなさって'],e:'六歳になった若宮は、今度は祖母の死の意味がおわかりになった。'}],
+[{w:'年ごろ',q:'「年ごろ」の意味として正しいものはどれか。',c:['長年','年齢','結婚にふさわしい年','毎年'],e:'古文の「年ごろ」は「長年・数年来」。'},
+ {w:'馴れ睦びきこえたまひつる',q:'「馴れ睦びきこえたまひつる」の「きこえ」と「たまひ」は、それぞれだれへの敬意か。',c:['「きこえ」は若宮へ、「たまひ」は祖母へ','「きこえ」は祖母へ、「たまひ」は若宮へ','両方とも帝へ','「きこえ」は帝へ、「たまひ」は若宮へ'],e:'謙譲語「きこゆ」は動作を受ける人（なついた相手＝若宮）を、尊敬語「たまふ」は動作をする人（祖母）を高める。'},
+ {w:'ける',q:'「のたまひける」の「ける」の文法的説明として正しいものはどれか。',c:['過去の助動詞「けり」の連体形','過去の助動詞「けり」の終止形','詠嘆の助動詞「けり」の已然形','完了の助動詞「つ」の連体形'],e:'係助詞「なむ」の結びなので連体形。'}],
+[{w:'さぶらひたまふ',q:'「さぶらひたまふ」の「さぶらひ」と「たまふ」は、それぞれだれへの敬意か。',c:['「さぶらひ」は帝へ、「たまふ」は若宮へ','「さぶらひ」は若宮へ、「たまふ」は帝へ','両方とも帝へ','両方とも若宮へ'],e:'謙譲語「さぶらふ」はお仕えする相手（帝）を、尊敬語「たまふ」は動作をする人（若宮）を高める。'},
+ {w:'のみ',q:'「内裏にのみ」の「のみ」の文法的説明として正しいものはどれか。',c:['限定の副助詞','強意の係助詞','限定の格助詞','並列の接続助詞'],e:'「〜ばかり・〜だけ」という限定の副助詞。'}],
+[{w:'読書始め',q:'「読書始め」の読みを現代仮名遣いで答えよ。',c:['ふみはじめ','どくしょはじめ','よみかきはじめ','しょはじめ'],e:'「読書始め（ふみはじめ）」は、皇子などが初めて漢籍を学ぶ儀式。'},
+ {w:'なりたまへば',q:'「七つになりたまへば」の訳として最も適当なものはどれか。',c:['七歳におなりになったので','七歳におなりになるならば','七歳におなりになったけれども','七歳におなりになっても'],e:'已然形＋「ば」は順接確定条件（〜ので）。未然形＋「ば」なら仮定（もし〜ならば）。'}],
+[{w:'世に知らず',q:'「世に知らず」の意味として最も適当なものはどれか。',c:['世に例がないほど','世間に知られずに','世の中のことを知らずに','世間知らずで'],e:'「世に知らず」は「世に例がないほど・この上なく」。'},
+ {w:'聡う',q:'「聡う」は音便の形である。何という音便か。',c:['ウ音便','イ音便','撥音便','促音便'],e:'形容詞「聡し」の連用形「聡く」が「聡う」に変わったウ音便。'},
+ {w:'御覧ず',q:'「御覧ず」の主語はだれか。',c:['帝','若宮','弘徽殿女御','祖母北の方'],e:'聡明すぎる若宮を、帝が「恐ろしいほどだ」とご覧になる。'}],
+[{w:'え憎みたまはじ',q:'「え憎みたまはじ」の訳として最も適当なものはどれか。',c:['憎むことはおできにならないだろう','憎みなさるにちがいない','憎みなさってはならない','憎みなさりたくない'],e:'「え〜じ」で「〜できないだろう」。「じ」は打消推量。'},
+ {w:'じ',q:'「たまはじ」の「じ」の意味として正しいものはどれか。',c:['打消推量','打消意志','打消当然','禁止'],e:'主語は「誰れも誰れも」（帝以外の人々）なので、打消推量（〜ないだろう）。'},
+ {w:'らうたう',q:'「らうたう」のもとの形「らうたし」の意味として正しいものはどれか。',c:['かわいらしい','年老いている','つらい','いいかげんだ'],e:'「らうたし」は「かわいらしい・いとしい」。「らうたうしたまへ」＝かわいがってください。'},
+ {w:'たまへ',q:'「らうたうしたまへ」の「たまへ」の活用形はどれか。',c:['命令形','已然形','連用形','未然形'],e:'帝が人々に「かわいがってください」と頼む言い方なので命令形。四段動詞は已然形と命令形が同じ形なので、意味と下の語で見分ける。'}],
+[{w:'やがて',q:'「やがて」の意味として正しいものはどれか。',c:['そのまま','まもなく','いずれ','とうとう'],e:'古文の「やがて」は「そのまま・すぐに」。'},
+ {w:'弘徽殿',q:'「弘徽殿」の読みを現代仮名遣いで答えよ。',c:['こきでん','こうきでん','こうきどの','ひろきでん'],e:'「弘徽殿（こきでん）」。後宮の殿舎の一つで、第一皇子の母の女御が住む。'},
+ {w:'入れたてまつりたまふ',q:'「入れたてまつりたまふ」の「たてまつり」と「たまふ」は、それぞれだれへの敬意か。',c:['「たてまつり」は若宮へ、「たまふ」は帝へ','「たてまつり」は帝へ、「たまふ」は若宮へ','両方とも帝へ','「たてまつり」は弘徽殿女御へ、「たまふ」は帝へ'],e:'若宮を御簾の中に入れるのは帝。謙譲語「たてまつる」は動作を受ける若宮を、尊敬語「たまふ」は動作をする帝を高める。'},
+ {w:'御簾',q:'「御簾」の読みを現代仮名遣いで答えよ。',c:['みす','おす','ごれん','みすだれ'],e:'「御簾（みす）」は、すだれの敬った言い方。'}],
+[{w:'れ',q:'「うち笑まれぬべき」の「れ」の文法的説明として正しいものはどれか。',c:['自発の助動詞「る」の連用形','受身の助動詞「る」の連用形','可能の助動詞「る」の連用形','完了の助動詞「り」の已然形'],e:'「笑む」のような心の動きを表す動詞につくので自発（思わず〜してしまう）。'},
+ {w:'ぬべき',q:'「ぬべき」の訳として最も適当なものはどれか。',c:['きっと〜にちがいない','〜しないはずの','〜してしまったらしい','〜しなければならない'],e:'強意の「ぬ」＋推量の「べし」で「きっと〜にちがいない・〜てしまいそうな」。'},
+ {w:'武士',q:'「武士」の読みを現代仮名遣いで答えよ。',c:['もののふ','ぶし','たけし','もののべ'],e:'「武士（もののふ）」は武人のこと。'},
+ {w:'えさし放ちたまはず',q:'「えさし放ちたまはず」の訳として最も適当なものはどれか。',c:['突き放すことがおできにならない','突き放しなさった','遠ざけるはずがない','手放そうとなさる'],e:'「え〜ず」で不可能。弘徽殿女御も、かわいい若宮を突き放せない。'}],
+[{w:'二ところ',q:'「二ところ」の意味として正しいものはどれか。',c:['お二人','二か所','二回','二つの部屋'],e:'「ところ」は貴人を数える言い方。「二ところ」＝お二人。'},
+ {w:'なずらひ',q:'「なずらひ」の意味として正しいものはどれか。',c:['肩を並べる','名前を似せる','慣れ親しむ','劣っている'],e:'「なずらふ」は「肩を並べる・匹敵する」。'},
+ {w:'だに',q:'「なずらひたまふべきだに」の「だに」の意味として正しいものはどれか。',c:['〜さえ（類推）','せめて〜だけでも（最小限の希望）','〜までも（添加）','〜だけ（限定）'],e:'下に意志・命令・願望がないので類推（〜さえ）。「肩を並べられそうな方さえいなかった」。'},
+ {w:'ける',q:'「なかりける」の「ける」の文法的説明として正しいものはどれか。',c:['過去の助動詞「けり」の連体形','過去の助動詞「けり」の終止形','詠嘆の助動詞「けり」の已然形','形容詞の活用語尾'],e:'係助詞「ぞ」の結びなので連体形。'}],
+[{w:'恥づかしげに',q:'「恥づかしげに」の意味として最も適当なものはどれか。',c:['こちらが気後れするほど立派な様子で','恥ずかしそうな様子で','みっともない様子で','遠慮がちな様子で'],e:'古文の「恥づかし」は、相手が立派で「こちらが気後れする」こと。'},
+ {w:'なまめかしう',q:'「なまめかしう」の意味として最も適当なものはどれか。',c:['若々しく優美で','色っぽく','生意気で','頼りなく'],e:'古文の「なまめかし」は「若々しく優美だ・上品だ」。'}],
+[{w:'ぬ',q:'「うちとけぬ」の「ぬ」の文法的説明として正しいものはどれか。',c:['打消の助動詞「ず」の連体形','完了の助動詞「ぬ」の終止形','完了の助動詞「ぬ」の連体形','強意の助動詞「ぬ」の終止形'],e:'下の体言「遊び種」に続くので連体形。連体形が「ぬ」になるのは打消「ず」。下二段「うちとく」は未然形と連用形が同じ形なので、接続だけでは見分けられない。'},
+ {w:'り',q:'「たまへり」の「り」の文法的説明として正しいものはどれか。',c:['存続の助動詞「り」の終止形','完了の助動詞「り」の連用形','存続の助動詞「り」の連体形','ラ変動詞の活用語尾'],e:'四段「たまふ」の已然形についた「り」。文末なので終止形。'},
+ {w:'遊び種',q:'「遊び種」の意味として正しいものはどれか。',c:['遊び相手','遊びの道具','遊びの種類','遊びの原因'],e:'「遊び種（あそびぐさ）」は「遊び相手」。'}],
+[{w:'わざとの',q:'「わざとの」の意味として正しいものはどれか。',c:['正式の','わざとらしい','わずかな','急ごしらえの'],e:'古文の「わざと」は「正式に・本格的に」。「わざとの御学問」＝正式な学問（漢学）。'},
+ {w:'さるものにて',q:'「さるものにて」の訳として最も適当なものはどれか。',c:['言うまでもなく','そのようなものではなく','去ってしまったもので','立派な人物として'],e:'「さるものにて」は「それはそれとして・言うまでもなく」。'},
+ {w:'雲居',q:'「雲居」がここで表すものとして最も適当なものはどれか。',c:['宮中（空）','雲の多い山','遠い田舎','寺院'],e:'「雲居」は空のこと。宮中も指す。琴や笛の音が宮中（空）に響くほど見事だった。'}],
+[{w:'言ひ続けば',q:'「言ひ続けば」の「ば」の説明として正しいものはどれか。',c:['未然形について、順接仮定条件（もし〜ならば）','已然形について、順接確定条件（〜ので）','已然形について、恒常条件（〜するといつも）','逆接仮定条件（〜ても）'],e:'「言ひ続け」は下二段「言ひ続く」の未然形。未然形＋「ば」は仮定。'},
+ {w:'うたて',q:'「うたて」の意味として最も適当なものはどれか。',c:['嫌みに・いやな感じに','歌のように','たいそう立派に','急に'],e:'「うたて」は「いやな感じに・嫌みに」。若宮のすばらしさを全部書くと、かえって嫌みになる。'},
+ {w:'ことごとしう',q:'「ことごとしう」の意味として正しいものはどれか。',c:['大げさで','ことごとく','異様で','事務的で'],e:'「ことごとし」は「大げさだ・仰々しい」。'}]];
+
+/* 読み（現代仮名遣い）。複数あるものは、どれでも正解 */
+const YOMI={経:['へ'],若宮:['わかみや'],参り:['まいり'],清らに:['きよらに'],思し:['おぼし'],思せ:['おぼせ'],思す:['おぼす'],坊:['ぼう'],御後見:['おうしろみ','おんうしろみ','おおんうしろみ'],危く:['あやうく'],出ださ:['いださ'],
+ 世人:['よひと'],女御:['にょうご'],御祖母:['おおんおば','おんおば'],北の方:['きたのかた'],亡せ:['うせ'],御子:['みこ'],六つ:['むっつ','むつ'],年ごろ:['としごろ'],内裏:['うち','だいり'],七つ:['ななつ'],
+ 読書始め:['ふみはじめ'],聡う:['さとう'],御覧ず:['ごらんず'],誰れ:['たれ','だれ'],弘徽殿:['こきでん'],御供:['おとも','おんとも','おおんとも'],御簾:['みす'],武士:['もののふ'],仇敵:['あた'],
+ 女皇女:['おんなみこ'],二ところ:['ふたところ'],御方々:['おおんかたがた','おんかたがた'],恥づかしげに:['はずかしげに'],遊び種:['あそびぐさ'],琴笛:['きんふえ','ことふえ'],音:['ね'],雲居:['くもい']};
+const BASE={経:'経（ふ）',参り:'参る',たまひ:'たまふ',たまふ:'たまふ',たまへ:'たまふ',たまは:'たまふ',清らに:'清らなり',およすげ:'およすぐ',ゆゆしう:'ゆゆし',思し:'思す',思せ:'思す',思す:'思す',明くる:'明く',定まり:'定まる',引き越さ:'引き越す',
+ す:'す',せ:'す',し:'す',なく:'なし',なかり:'なし',うけひく:'うけひく',危く:'危ふし',思し憚り:'思し憚る',出ださ:'出だす',なり:'なる',あり:'あり',聞こえ:'聞こゆ',落ちゐ:'落ちゐる',慰む:'慰む',思し沈み:'思し沈む',
+ おはす:'おはす',尋ね行か:'尋ね行く',願ひ:'願ふ',亡せ:'亡す',悲しび:'悲しぶ',限りなし:'限りなし',思し知り:'思し知る',恋ひ泣き:'恋ひ泣く',馴れ睦び:'馴れ睦ぶ',きこえ:'きこゆ',見:'見る',たてまつり:'たてまつる',置く:'置く',
+ のたまひ:'のたまふ',さぶらひ:'さぶらふ',知ら:'知る',聡う:'聡し',賢く:'賢し',おはすれ:'おはす',恐ろしき:'恐ろし',御覧ず:'御覧ず',憎み:'憎む',らうたう:'らうたし',渡ら:'渡る',入れ:'入る',いみじき:'いみじ',
+ うち笑ま:'うち笑む',さし放ち:'さし放つ',おはしませ:'おはします',なずらひ:'なずらふ',隠れ:'隠る',なまめかしう:'なまめかし',恥づかしげに:'恥づかしげなり',をかしう:'をかし',うちとけ:'うちとく',思ひ:'思ふ',
+ 響かし:'響かす',言ひ続け:'言ひ続く',ことごとしう:'ことごとし'};
+/* 特殊な活用（表の語尾を上書き） */
+const OVR={経:{stem:'○'},御覧ず:{stem:'御覧',ends:['ぜ','じ','ず','ずる','ずれ','ぜよ']},落ちゐ:{stem:'落ち'}};
+/* 活用の行を本文の字面どおりにしたい語（「御覧ず」はザ行で活用するサ変） */
+const ROWFIX={御覧ず:'ザ行'};
+
+/* 分類図（教科書の品詞分類表に準拠）。「|」は縦書きの改行 */
+const T_POS={t:'単語',c:[
+ {t:'自立語',c:[
+  {t:'活用|する',c:[{t:'用言|<small>述語になる</small>',c:[
+    {t:'ウ段|<small>言い切り</small>',c:[{L:'動詞'}]},
+    {t:'「し」|<small>言い切り</small>',c:[{L:'形容詞'}]},
+    {t:'「なり」|「たり」',c:[{L:'形容動詞'}]}]}]},
+  {t:'活用|しない',c:[
+    {t:'体言|<small>主語になる</small>',c:[{L:'名詞'},{L:'代名詞'}]},
+    {t:'主語に|ならない',c:[
+      {t:'修飾語|になる',c:[{t:'用言を|修飾',c:[{L:'副詞'}]},{t:'体言を|修飾',c:[{L:'連体詞'}]}]},
+      {t:'修飾語|ならない',c:[{t:'接続語|になる',c:[{L:'接続詞'}]},{t:'独立語|になる',c:[{L:'感動詞'}]}]}]}]}]},
+ {t:'付属語',c:[{t:'活用|する',c:[{L:'助動詞'}]},{t:'活用|しない',c:[{L:'助詞'}]}]}]};
+const T_JO={t:'助詞',c:[
+ {t:'関係を|示す',c:[
+  {t:'体言に|つく',c:[{t:'下の語との|関係を示す',c:[{L:'格助詞'}]}]},
+  {t:'活用語に|つく',c:[{t:'上の文節を|下に続ける',c:[{L:'接続助詞'}]}]}]},
+ {t:'意味を|添える',c:[{t:'種々の語に|つく',c:[
+  {t:'意味を添え|下にかかる',c:[{L:'副助詞'}]},
+  {t:'下に一定の|言い方を要求',c:[{L:'係助詞'}]},
+  {t:'文末で|意味を添える',c:[{L:'終助詞'}]},
+  {t:'語調を|整える',c:[{L:'間投助詞'}]}]}]}]};
+const T_VK={t:'動詞の活用',c:[
+ {t:'正格|活用',c:[{L:'四段'},{L:'上二段'},{L:'下二段'},{L:'上一段'},{L:'下一段'}]},
+ {t:'変格|活用',c:[{L:'カ変'},{L:'サ変'},{L:'ナ変'},{L:'ラ変'}]}]};
+const T_ADJ={t:'形容詞の活用',c:[{L:'ク活用'},{L:'シク活用'}]};
+const T_ADJV={t:'形容動詞の活用',c:[{L:'ナリ活用'},{L:'タリ活用'}]};
+const T_KEI={t:'敬語',c:[
+ {t:'動作をする人|を高める',c:[{L:'尊敬語',ex:'〜なさる'}]},
+ {t:'動作を受ける人|を高める',c:[{L:'謙譲語',ex:'〜申し上げる'}]},
+ {t:'聞き手・読み手|を高める',c:[{L:'丁寧語',ex:'〜ます'}]}]};
+const GYO=[['ア','あいうえお'],['カ','かきくけこ'],['サ','さしすせそ'],['タ','たちつてと'],['ナ','なにぬねの'],['ハ','はひふへほ'],['マ','まみむめも'],['ヤ','やいゆえよ'],['ラ','らりるれろ'],['ワ','わゐうゑを']];
+const GYO2=[['ガ','がぎぐげご'],['ザ','ざじずぜぞ'],['ダ','だぢづでど'],['バ','ばびぶべぼ']];
+const FORMS=[['未然形','ず・む'],['連用形','けり・て'],['終止形','言い切り'],['連体形','とき・こと'],['已然形','ども'],['命令形','命令']];
+const FS={未:'未然形',用:'連用形',終:'終止形',体:'連体形',已:'已然形',命:'命令形'};
+const PM={接:'接続詞',名:'名詞',代:'代名詞',副:'副詞',連体:'連体詞',接尾:'接尾語',動:'動詞',形:'形容詞',形動:'形容動詞',助動:'助動詞',助:'助詞'};
+const USE={体修:'連体修飾格',主格:'主格',同格:'同格',資格:'資格',時間:'時間',場所:'場所',対象:'対象',引用:'引用',起点:'起点',比較:'比較',原因:'原因・理由',結果:'変化の結果',
+ 単純:'単純接続',反復:'反復・継続',逆接確定:'逆接確定条件',順接確定:'順接確定条件',提示:'提示',強意:'強意',疑問:'疑問',限定:'限定',例示:'例示',最小限:'最小限の希望',類推:'類推',程度:'程度',手段:'手段',逆接仮定:'逆接仮定条件',順接仮定:'順接仮定条件'};
+const KEI={尊:'尊敬語',謙:'謙譲語',丁:'丁寧語'};
+const YT={};
+/* 助動詞活用表（接続分類）[id,基本形,接続,種類,意味[],未然〜命令[]] */
+const JD=[
+['る','る','未然形','受身・尊敬|自発・可能',['受身','尊敬','自発','可能'],['れ','れ','る','るる','るれ','れよ']],
+['らる','らる','未然形','受身・尊敬|自発・可能',['受身','尊敬','自発','可能'],['られ','られ','らる','らるる','らるれ','られよ']],
+['す','す','未然形','使役・尊敬',['使役','尊敬'],['せ','せ','す','する','すれ','せよ']],
+['さす','さす','未然形','使役・尊敬',['使役','尊敬'],['させ','させ','さす','さする','さすれ','させよ']],
+['しむ','しむ','未然形','使役・尊敬',['使役','尊敬'],['しめ','しめ','しむ','しむる','しむれ','しめよ']],
+['ず','ず','未然形','打消',['打消'],['（ず）ざら','ず・ざり','ず','ぬ・ざる','ね・ざれ','ざれ']],
+['む','む（ん）','未然形','推量',['推量','意志','適当・勧誘','仮定・婉曲'],['○','○','む','む','め','○']],
+['むず','むず（んず）','未然形','推量',['推量','意志','適当・勧誘','仮定・婉曲'],['○','○','むず','むずる','むずれ','○']],
+['まし','まし','未然形','推量',['反実仮想','ためらいの意志','実現不可能な希望'],['（ませ）ましか','○','まし','まし','ましか','○']],
+['じ','じ','未然形','打消推量',['打消推量','打消意志'],['○','○','じ','じ','じ','○']],
+['まほし','まほし','未然形','希望',['希望'],['（まほしく）まほしから','まほしく・まほしかり','まほし','まほしき・まほしかる','まほしけれ','○']],
+['き','き','連用形','過去',['過去'],['（せ）','○','き','し','しか','○']],
+['けり','けり','連用形','過去',['過去','詠嘆'],['（けら）','○','けり','ける','けれ','○']],
+['つ','つ','連用形','完了',['完了','強意','並列'],['て','て','つ','つる','つれ','てよ']],
+['ぬ','ぬ','連用形','完了',['完了','強意','並列'],['な','に','ぬ','ぬる','ぬれ','ね']],
+['たり完','たり','連用形','完了',['完了','存続'],['たら','たり','たり','たる','たれ','（たれ）']],
+['けむ','けむ（けん）','連用形','過去推量',['過去推量','過去の原因推量','過去の伝聞・婉曲'],['○','○','けむ','けむ','けめ','○']],
+['たし','たし','連用形','希望',['希望'],['（たく）たから','たく・たかり','たし','たき・たかる','たけれ','○']],
+['らむ','らむ（らん）','終止形','推量',['現在推量','現在の原因推量','伝聞・婉曲'],['○','○','らむ','らむ','らめ','○']],
+['らし','らし','終止形','推量',['推定'],['○','○','らし','らし','らし','○']],
+['めり','めり','終止形','推量',['推定','婉曲'],['○','（めり）','めり','める','めれ','○']],
+['べし','べし','終止形','推量',['推量','意志','当然・義務','適当・勧誘','可能','命令'],['（べく）べから','べく・べかり','べし','べき・べかる','べけれ','○']],
+['まじ','まじ','終止形','打消推量',['打消推量','打消意志','打消当然','不適当・禁止','不可能'],['（まじく）まじから','まじく・まじかり','まじ','まじき・まじかる','まじけれ','○']],
+['なり伝','なり','終止形','伝聞・推定',['伝聞','推定'],['○','（なり）','なり','なる','なれ','○']],
+['なり断','なり','体言・連体形','断定',['断定','所在・存在'],['なら','なり・に','なり','なる','なれ','（なれ）']],
+['たり断','たり','体言','断定',['断定'],['たら','たり・と','たり','たる','たれ','たれ']],
+['り','り','その他','完了',['完了','存続'],['ら','り','り','る','れ','（れ）']],
+['ごとし','ごとし','その他','比況',['比況','例示'],['（ごとく）','ごとく','ごとし','ごとき','○','○']]];
+const JDM=Object.fromEntries(JD.map(c=>[c[0],c]));
+const jlabel=id=>{const c=JDM[id];if(!c)return id;const dup=JD.filter(x=>x[1]===c[1]).length>1;return c[1]+(dup?'（'+c[3].replace('|','')+'）':'')};
+const disp=(q,v)=>q.ui==='jcol'?jlabel(v):v;
+const hira=s=>String(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s　・、。]/g,'');
+const PFX='、。」';
+const ROWK={ア:'あいうえお',カ:'かきくけこ',ガ:'がぎぐげご',サ:'さしすせそ',ザ:'ざじずぜぞ',タ:'たちつてと',ダ:'だぢづでど',ナ:'なにぬねの',ハ:'はひふへほ',バ:'ばびぶべぼ',マ:'まみむめも',ヤ:'やいゆえよ',ラ:'らりるれろ',ワ:'わゐうゑを'};
+const NEXT={動:['ず・む','けり・て','言い切る','とき','ども','命令'],形:['ず','なる・けり','言い切る','とき・べし','ども','命令'],形動:['ず・む','けり・して','言い切る','とき','ども','命令']};
+function conj(t){const b=BASE[t.w]||t.w;let r;
+  if(t.c==='動'){const k=ROWK[t.row[0]]||'',[a,i,u,e]=[k[0],k[1],k[2],k[3]];
+    const E={'四段':[a,i,u,u,e,e],'上二段':[i,i,u,u+'る',u+'れ',i+'よ'],'下二段':[e,e,u,u+'る',u+'れ',e+'よ'],'上一段':[i,i,i+'る',i+'る',i+'れ',i+'よ'],'下一段':[e,e,e+'る',e+'る',e+'れ',e+'よ'],
+      'カ変':['こ','き','く','くる','くれ','こ|こよ'],'サ変':['せ','し','す','する','すれ','せよ'],'ナ変':['な','に','ぬ','ぬる','ぬれ','ね'],'ラ変':['ら','り','り','る','れ','れ']}[t.kind];
+    const noStem=['上一段','下一段','カ変'].includes(t.kind)||(t.kind==='サ変'&&b==='す');
+    r={base:b,stem:noStem?'○':b.slice(0,-1),ends:E,next:NEXT.動,kind:`${t.row}${t.kind}活用`}}
+  else if(t.c==='形'){const s=t.kind==='シク活用';r={base:b,stem:b.slice(0,-1),next:NEXT.形,kind:t.kind,
+    ends:s?['（しく）|しから','しく|しかり','し','しき|しかる','しけれ','しかれ']:['（く）|から','く|かり','し','き|かる','けれ','かれ']}}
+  else{const ta=t.kind==='タリ活用';r={base:b,stem:b.slice(0,-2),next:NEXT.形動,kind:t.kind,
+    ends:ta?['たら','たり|と','たり','たる','たれ','（たれ）']:['なら','なり|に','なり','なる','なれ','（なれ）']}}
+  const o=OVR[t.w];if(o){if(o.stem)r.stem=o.stem;if(o.ends)r.ends=r.ends.map((e,k)=>o.ends[k]??e)}
+  return r}
+const KAN=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const parse=s=>s.split(' ').map(x=>{
+  if(!x.includes('/'))return{w:x,p:1};
+  const [w,c]=x.split('/'),f=c.split('.'),t={w,c:f[0],pos:PM[f[0]]};
+  t.onbin=f.find(v=>/音$/.test(v));t.fuku=f.includes('複');t.musubi=f.slice(1).includes('結');t.kakari=f.indexOf('係',2)>=0;
+  const nk=f.find(v=>/^注/.test(v));t.note=nk?NOTES[nk]:'';
+  const kk=f.find(v=>KEI[v]);t.kei=kk?KEI[kk]:'';t.hojo=f.includes('補');
+  const qs=[{k:'品詞',ui:'pos',a:t.pos}];
+  if(t.c==='動'){const code=f[1],row=code[0],kc=code.slice(1);t.row=row+'行';t.kind=kc==='変'?row+'変':kc+'段';if(ROWFIX[w])t.row=ROWFIX[w];t.form=FS[f[2]];t.short=code+'・'+f[2];
+    qs.push({k:'活用の行',ui:'gyo',a:t.row},{k:'活用の種類',ui:'vk',a:t.kind},{k:'活用形',ui:'ytab',a:t.form});
+    if(t.kei){qs.push({k:'敬語の種類',ui:'kei',a:t.kei},{k:'本動詞か補助動詞か',ui:'hojo',a:t.hojo?'補助動詞':'本動詞'});t.short+='・'+t.kei[0]+(t.hojo?'補':'')}
+    t.desc=`動詞（${t.row}${t.kind}活用・${t.form}${t.onbin?'・'+t.onbin+'便':''}）${t.kei?`　${t.kei}${t.hojo?'の補助動詞':'の本動詞'}`:''}${t.fuku?'　※複合動詞':''}${t.musubi?'　※係り結びの結び':''}`}
+  else if(t.c==='形'||t.c==='形動'){t.kind=f[1]+'活用';t.form=FS[f[2]];t.short=f[1]+'・'+f[2];
+    qs.push({k:'活用の種類',ui:t.c==='形'?'adj':'adjv',a:t.kind},{k:'活用形',ui:'ytab',a:t.form});
+    t.desc=`${t.pos}（${t.kind}・${t.form}${t.onbin?'・'+t.onbin+'便':''}）`}
+  else if(t.c==='助動'){t.mean=f[1];t.form=FS[f[2]];t.base=f[3];t.short=f[1]+'・'+f[2];
+    const col=JD.find(c=>c[1].replace(/（.*）/,'')===t.base&&c[4].some(m=>m===t.mean||m.split('・').includes(t.mean)));
+    t.col=col[0];const ma=col[4].find(m=>m===t.mean)||col[4].find(m=>m.split('・').includes(t.mean));
+    qs.push({k:'基本形',ui:'jcol',a:t.col},{k:'意味',ui:'jmean',a:ma,col:t.col},{k:'活用形',ui:'jform',a:t.form,col:t.col});
+    t.desc=`助動詞「${t.base}」（${t.mean}・${t.form}）${t.musubi?'　※係り結びの結び':''}`}
+  else if(t.c==='助'){t.kind=f[1]+'助詞';t.use=USE[f[2]]||f[2];t.short=(f[1]==='接続'?'接助':f[1]==='間投'?'間助':f[1]+'助')+'・'+f[2];
+    qs.push({k:'助詞の種類',ui:'pk',a:t.kind});
+    t.desc=`${t.kind}（${t.use}）${t.kakari?'　※係り結びの係り':''}`}
+  else if(t.c==='名'){t.short='';t.desc='名詞'}
+  else{t.short=t.c==='代'?'代':t.c==='接尾'?'接尾':t.c==='連体'?'連体':t.c;t.desc=t.pos}
+  const y=YOMI[w];
+  if(y){qs.splice(1,0,{k:'読み',ui:'yomi',a:y.join('／'),alt:y.map(hira),tg:YT[w]});
+    if(t.c==='名'&&!YT[w])t.short=y[0];t.desc+=`${t.c==='名'&&!YT[w]?'（読み：':'（「'+(YT[w]||w)+'」の読み：'}${y.join('／')}）`}
+  if(t.onbin)qs.push({k:'音便',ui:'onbin',a:t.onbin+'便'});
+  if(t.note)t.desc+=`　※${t.note}`;
+  if(y&&t.c!=='名')t.ruby=y[0];
+  t.lab=t.ruby?t.ruby+'　'+t.short:t.short;
+  t.qs=qs;return t});
+const DATA=STAGES.map(parse);
+const words=i=>DATA[i].map((t,j)=>t.p?-1:j).filter(j=>j>=0);
+const plain=i=>DATA[i].map(t=>t.w).join('');
+
+/* ---------- 自分のデータ：この端末のブラウザに保存 ---------- */
+const APPID='genji-kiritsubo-wakamiya',KEY='genji-kiritsubo-wakamiya-v1';
+let P={name:'',stages:{},best:{},runs:{},trans:{},test:{},cmp:{},mt:null,at:0};
+try{const l=JSON.parse(localStorage.getItem(KEY)||'null');if(l&&l.stages)P=Object.assign(P,l)}catch(e){}
+const fix=()=>{['stages','best','runs','trans','test','cmp'].forEach(k=>P[k]=P[k]||{})};fix();
+let saveFail=false;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(P));saveFail=false}catch(e){if(!saveFail){saveFail=true;toast('この端末に保存できませんでした。「データを保存」でファイルに残してください。')}}}
+const flushAll=()=>persist();
+const newer=(a,b)=>!a||(b&&(b.at||0)>(a.at||0));
+function merge(r){if(!r||!r.stages)return;
+  if(r.name&&!P.name)P.name=r.name;
+  for(const k in r.stages){const a=P.stages[k],b=r.stages[k];if(!a||(b&&b.at>(a.at||0)))P.stages[k]=b}
+  for(const k in r.best||{}){const a=P.best[k],b=r.best[k];if(!a||b.score>a.score)P.best[k]=b}
+  for(const k in r.runs||{}){const a=P.runs[k],b=r.runs[k];if(!a||b.acc>a.acc||(b.acc===a.acc&&(b.fin||0)>(a.fin||0)))P.runs[k]=b}
+  for(const k of ['trans','test','cmp'])for(const i in r[k]||{})if(newer(P[k][i],r[k][i]))P[k][i]=r[k][i];
+  if(r.mt&&(!P.mt||(r.mt.best||0)>(P.mt.best||0)))P.mt=r.mt;fix()}
+
+const app=document.getElementById('app');
+let VIEW='home',VI=0,lastQ='';
+const lv1=i=>!!((P.stages[i]&&P.stages[i].cutTries)||P.runs[i]),lv2=i=>!!P.runs[i],lv3=i=>!!(P.trans[i]&&P.trans[i].done),lv4=i=>!!(P.test[i]&&P.test[i].done);
+const sceneOpen=k=>{const s=SCENES[k];for(let i=s.a;i<=s.b;i++)if(!lv3(i))return false;return true};
+const sceneDone=k=>!!(P.cmp[k]&&P.cmp[k].done);
+const sceneOf=i=>SCENES.findIndex(s=>i>=s.a&&i<=s.b);
+const rep=i=>P.runs[i]||P.stages[i];
+let S=null;
+const tok=()=>VIEW==='drill'?DATA[D.i][D.j]:DATA[S.i][S.queue[S.wi]];
+let D=null;
+const opt0=()=>S.cutTries>0;
+const mult=()=>Math.min(3,1+Math.floor(S.combo/5)*.5);
+const touch=()=>{S.at=Date.now();P.at=S.at;persist()};
+
+/* ---------- 流用：通知・分類図・活用表 ---------- */
+let toastT=0;function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';document.body.appendChild(d)}d.textContent=t;d.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>d.classList.remove('show'),2400)}
+/* ---------- 分類図 ---------- */
+function tree(root,ans,fb){
+  const leaves=[];let maxD=1;
+  (function walk(n,d){n.d=d;if(n.L){n.i=leaves.length;leaves.push(n);n.c0=n.c1=n.i;maxD=Math.max(maxD,d)}else{n.c.forEach(ch=>walk(ch,d+1));n.c0=n.c[0].c0;n.c1=n.c[n.c.length-1].c1}})(root,1);
+  const N=leaves.length,has=(n,a)=>n.L?n.L===a:n.c.some(ch=>has(ch,a));let h='';
+  (function draw(n,sib,k){
+    const c0=N-n.c1,c1=N-n.c0+1,on=fb&&has(n,ans)?' on':'';
+    let st=`grid-column:${c0}/${c1};`;
+    if(sib>1){if(k===0)st+='--l:0;--r:50%;';else if(k===sib-1)st+='--l:50%;--r:0;';else st+='--l:0;--r:0;'}else st+='--l:50%;--r:50%;';
+    const cls=n.d===1?' root':'';
+    if(n.L){let bc='';if(fb){if(n.L===ans)bc='right';else if(n.L===fb.pick)bc='wrong'}
+      h+=`<div class="nd${on}" style="${st}grid-row:${n.d}/${maxD+1}"><i class="dot"></i><button class="vb ${bc}" data-act="ans" data-v="${n.L}"><b>${n.L}</b>${n.ex?`<small>${n.ex}</small>`:''}</button></div>`;return}
+    h+=`<div class="nd${cls}${on}" style="${st}grid-row:${n.d}"><span class="lab">${n.t.split('|').join('<br>')}</span><i class="dn"></i></div>`;
+    n.c.forEach((ch,j)=>draw(ch,n.c.length,j))})(root,1,0);
+  return`<div class="tree" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${h}</div>`}
+function rack(list,ans,fb,cls=''){return`<div class="rack ${cls}">${list.map(([v,s])=>{let bc='';if(fb){if(v===ans)bc='right';else if(v===fb.pick)bc='wrong'}
+  return`<button class="vb ${bc}" data-act="ans" data-v="${v}"><b>${v}</b>${s?`<small>${s}</small>`:''}</button>`}).join('')}</div>`}
+function rack2(items,ans,fb,cls='',off=false){return`<div class="rack ${cls}">${items.map(it=>{let bc='';if(fb){if(it.v===ans)bc='right';else if(it.v===fb.pick)bc='wrong'}
+  return`<button class="vb ${bc}" data-act="ans" data-v="${it.v}" ${off?'disabled':''}><b>${it.b}</b>${it.s?`<small>${it.s}</small>`:''}</button>`}).join('')}</div>`}
+function jtable(ans,fb){
+  const N=JD.length;let h='';
+  const span=(k,row,cls)=>{let i=0;while(i<N){let j=i;while(j+1<N&&JD[j+1][k]===JD[i][k])j++;const n=j-i+1,txt=k===2&&JD[i][k]!=='その他'?JD[i][k]+'に接続':JD[i][k];
+    h+=`<div class="jc ${cls}${n<3&&k===2?' v':''}" style="grid-column:${i+1}/${j+2};grid-row:${row}">${txt.split('|').join('<br>')}</div>`;i=j+1}};
+  span(2,1,'g1');span(3,2,'cat');
+  JD.forEach((c,i)=>{let bc='';if(fb){if(c[0]===ans)bc='right';else if(c[0]===fb.pick)bc='wrong'}
+    h+=`<div class="jc" style="grid-column:${i+1};grid-row:3"><button class="vb ${bc}" data-act="ans" data-v="${c[0]}"><b>${c[1].replace('（','<small>（').replace('）','）</small>')}</b></button></div>`});
+  return`<p class="hint">助動詞活用表（接続による分類）から、この語のもとの形（基本形）を選ぼう。表は横にスクロールできます。</p><div class="jwrap" id="jwrap"><div class="jt" style="--n:${N}">${h}</div></div>`}
+function jdetail(q,fb){const c=JDM[q.col],m=q.ui==='jmean';
+  const mi=c[4].map(v=>({v,b:v})),fi=FORMS.map(([f],k)=>({v:f,b:c[5][k],s:f}));
+  return`<div class="jd"><div class="jdh">「${jlabel(c[0])}」<small>${c[2]==='その他'?'その他の接続':c[2]+'に接続'}・${c[3].replace('|','')}</small></div>
+  <div class="rlbl">意味</div>${rack2(mi,m?q.a:null,m?fb:null,'sm',!m)}
+  <div class="rlbl">活用（右から 未然形→命令形）</div>${rack2(fi,m?null:q.a,m?null:fb,'',m)}</div>`}
+function ytable(t,q,fb){const c=conj(t),cell=s=>String(s).split('|').join('<br>');
+  const rows=[['基本形',`<b>${c.base}</b>`,null],['語幹',`<b>${c.stem}</b>`,null],...FORMS.map(([f],k)=>[f,k,c.next[k]]),['種類',`<b>${c.kind}</b>`,null]];
+  let h=`<div class="yc yn yhd" style="grid-column:3;grid-row:1/3">下に続く主な語</div>`;
+  rows.forEach(([l,v,n],r)=>{const R=r+1,isF=typeof v==='number';
+    h+=`<div class="yc yh${isF?' f':''}" style="grid-column:1;grid-row:${R}">${l}</div>`;
+    if(isF){let bc='';if(fb){if(l===q.a)bc='right';else if(l===fb.pick)bc='wrong'}
+      h+=`<div class="yc yf" style="grid-column:2;grid-row:${R}"><button class="yb ${bc}" data-act="ans" data-v="${l}" aria-label="${l}">${cell(c.ends[v])}</button></div>`;
+      h+=`<div class="yc yn" style="grid-column:3;grid-row:${R}">${n==='言い切る'||n==='命令'?'（'+n+'）':n}</div>`}
+    else{h+=`<div class="yc yv" style="grid-column:2;grid-row:${R}">${v}</div>`;if(l==='種類')h+=`<div class="yc yn" style="grid-column:3;grid-row:${R}"></div>`}});
+  return`<p class="hint">「${t.w}」の活用表です。本文の形が、どの活用形にあたるかを表から選ぼう。</p><div class="yt">${h}</div>`}
+const ONB=[['イ音便','「き・ぎ・し」などが「い」に変わる','書きて→書いて','よき人→よい人'],['ウ音便','「ひ・び・み・く」などが「う」に変わる','思ひて→思うて','白くなる→白うなる'],['撥音便','「び・み・に・る」などが「ん」に変わる','飛びて→飛んで','静かなるめり→静かなんめり'],['促音便','「ち・ひ・り」が「っ」に変わる','立ちて→立つて','取りて→取つて']];
+function otable(t,q,fb){
+  return`<p class="hint">「${t.w}」は、もとの形から音が変わっています（音便）。どの音便か、表から選ぼう。</p><div class="ot">${ONB.map(([n,d,e1,e2])=>{let bc='';if(fb){if(n===q.a)bc='right';else if(n===fb.pick)bc='wrong'}
+    return`<button class="ob ${bc}" data-act="ans" data-v="${n}"><span class="oh">${n}</span><span class="od">${d}<br><span class="oe">${e1}<br>${e2}</span></span></button>`}).join('')}</div>`}
+function picker(q,fb){
+  if(q.ui==='ytab')return ytable(tok(),q,fb);
+  if(q.ui==='onbin')return otable(tok(),q,fb);
+  if(q.ui==='jcol')return jtable(q.a,fb);
+  if(q.ui==='jmean'||q.ui==='jform')return jdetail(q,fb);
+  if(q.ui==='yomi'){const cl=fb?(fb.ok?'ok':'ng'):'';return`<p class="hint">現代仮名遣いで入力してください。</p><div class="yomi"><input id="yomi" type="text" lang="ja" autocomplete="off" placeholder="現代仮名遣い（ひらがな）で入力してください" class="${cl}" ${fb?'disabled':''} value="${fb?esc(fb.pick):''}"><button class="main" data-act="yomi" ${fb?'disabled':''}>答える</button></div>`}
+  if(q.ui==='pos'){let bc='';if(fb){if(q.a==='接尾語')bc='right';else if(fb.pick==='接尾語')bc='wrong'}
+    return tree(T_POS,q.a,fb)+`<div class="extra-op"><button class="chip ${bc}" data-act="ans" data-v="接尾語">接尾語（単語の一部）</button></div>`}
+  if(q.ui==='pk')return tree(T_JO,q.a,fb);
+  if(q.ui==='vk')return tree(T_VK,q.a,fb);
+  if(q.ui==='adj')return tree(T_ADJ,q.a,fb);
+  if(q.ui==='adjv')return tree(T_ADJV,q.a,fb);
+  if(q.ui==='kei')return`<p class="hint">誰を高めている敬語だろう。だれの動作かを考える手がかりになります。</p>`+tree(T_KEI,q.a,fb);
+  if(q.ui==='hojo')return`<p class="hint">それだけで意味をもつ（本動詞）か、ほかの動詞の下について敬意だけを添える（補助動詞）か。</p>`+rack([['本動詞','動詞として意味をもつ'],['補助動詞','敬意だけを添える']],q.a,fb);
+  if(q.ui==='gyo')return`<div class="rlbl">清音</div>`+rack(GYO.map(([g])=>[g+'行','']),q.a,fb,'sm')+`<div class="rlbl">濁音</div>`+rack(GYO2.map(([g])=>[g+'行','']),q.a,fb,'sm')}
+/* ---------- 縦書き本文 ---------- */
+function chars(i){const a=[];DATA[i].forEach((t,ti)=>[...t.w].forEach(ch=>a.push({ch,ti,p:!!t.p})));return a}
+function sheet(i,st,mode,extra=''){
+  const toks=DATA[i];let h='';
+  if(mode==='plain'){const a=chars(i);a.forEach((c,j)=>{h+=`<span class="ch${c.p?' p':''}">${c.ch}</span>`;const n=a[j+1];if(n&&c.p&&!n.p&&PFX.includes(c.ch))h+='<span class="g fixed" aria-hidden="true"></span>'});return`<div class="sheet vt ${extra}" id="vt">${h}</div>`}
+  if(mode==='cut'){const a=chars(i),cuts=new Set(st.cuts);
+    a.forEach((c,j)=>{h+=`<span class="ch${c.p?' p':''}">${c.ch}</span>`;const n=a[j+1];
+      if(n&&!c.p&&!n.p){const on=cuts.has(j),truth=c.ti!==n.ti;let cl=on?'on':'';
+        if(st.judged)cl=truth&&on?'ok':truth?'miss':on?'extra':'';
+        h+=`<span class="g ${cl}" data-act="gap" data-j="${j}" role="button" aria-label="区切り"></span>`}
+      else if(n&&c.p&&!n.p&&PFX.includes(c.ch))h+='<span class="g fixed" aria-hidden="true"></span>'});
+    return`<div class="sheet vt ${extra}" id="vt">${h}</div>`}
+  const done=new Set(st.done),cur=mode==='pos'?st.queue[st.wi]:mode==='drill'?(D&&D.j!=null?D.j:-1):-1,pick=mode==='drill';
+  toks.forEach((t,j)=>{
+    if(t.p){const nx=toks[j+1];h+=`<span class="w p">${t.w}${nx&&!nx.p&&PFX.includes(t.w)?'<span class="sl fx"></span>':''}</span>`;return}
+    const nx=toks[j+1],sl=nx&&!nx.p?'<span class="sl"></span>':'';
+    const bad=(st.log[j]||[]).some(x=>!x.ok),mh=Math.max(t.w.length+(sl?.4:0),t.lab.length*.44+.3);
+    h+=`<span class="w${j===cur?' cur':''}${bad&&!pick?' bad':''}${pick?' pk':''}" style="min-height:${mh.toFixed(2)}em" ${j===cur?'id="cur"':''} ${pick?`data-act="dpick" data-j="${j}" role="button" tabindex="0"`:''}>${t.w}${sl}<span class="lb">${done.has(j)?t.lab:''}</span></span>`});
+  return`<div class="sheet vt ${extra}" id="vt">${h}</div>`}
+function centerCur(){const v=document.getElementById('vt'),c=document.getElementById('cur');if(!v||!c)return;
+  const r=c.getBoundingClientRect(),s=v.getBoundingClientRect();if(r.left<s.left+30||r.right>s.right-30)v.scrollLeft+=(r.left+r.right)/2-(s.left+s.right)/2}
+/* ---------- 流用：品詞分解のゲーム ---------- */
+function drill(i){VIEW='drill';VI=i;S=null;if(!D||D.i!==i)D={i,j:null,qi:0,fb:null,ok:0,n:0};
+  let q;
+  if(D.j==null)q=`<div class="sheet pad q"><div class="qh"><span class="qw">一語ずつ確認</span></div><p class="hint">本文の語をタップすると、その語の問題に何度でも挑戦できます。記録や提出用PDFには残りません。</p><p class="hint">この確認での正解：${D.ok} / ${D.n}</p></div>`;
+  else{const t=tok(),qq=t.qs[D.qi],fb=D.fb;
+    if(!qq)q=`<div class="sheet pad q"><div class="qh"><span class="qw">${t.w}</span><span class="qk">確認おわり</span></div><div class="fb good"><p><strong>${t.w}</strong><br>${t.desc}</p><button class="main" data-act="dagain">もう一度</button></div></div>`;
+    else{const trail=t.qs.map((x,k)=>k<D.qi?`<span>${disp(x,x.a)}</span>`:k===D.qi?`<span class="now">${x.k}？</span>`:'').join('');
+      q=`<div class="sheet pad q"><div class="qh"><span class="qw">${t.w}</span><span class="qk">の${qq.k}は？</span></div><div class="trail">${trail}</div>
+      ${picker(qq,fb)}${fb&&!fb.ok?`<div class="fb"><p><strong>正解は「${disp(qq,qq.a)}」</strong><br>${t.w}：${t.desc}</p><button class="main" data-act="dnext">次へ</button></div>`:''}</div>`}}
+  const y0=window.scrollY;
+  app.innerHTML=`<div class="bar"><button class="back" data-act="hub">← 第${KAN[i]}段のToDo</button><span class="ttl">第${KAN[i]}段 一語ずつ確認</span></div>
+  <div class="play"><div class="s">${sheet(i,P.runs[i],'drill')}</div>${q}</div>`;
+  window.scrollTo(0,y0);requestAnimationFrame(centerCur)}
+function dAnswer(v){if(!D||D.fb)return;const t=tok(),qq=t.qs[D.qi];if(!qq)return;
+  if(qq.ui==='yomi'){v=String(v||'').trim();if(!v)return}
+  const ok=qq.ui==='yomi'?qq.alt.includes(hira(v)):v===qq.a;D.n++;if(ok)D.ok++;
+  D.fb={pick:v,ok};drill(D.i);if(ok){const d=D;setTimeout(()=>{if(D===d&&D.fb&&D.fb.ok){D.fb=null;D.qi++;drill(D.i)}},560)}}
+function game(){
+  if(S.phase==='end')return result();
+  const n=S.queue.length,prog=S.phase==='cut'?0:(S.wi/n*100);
+  let q='';
+  if(S.phase==='cut'){
+    q=`<div class="sheet pad q"><div class="qh"><span class="qw">区切りを入れよう</span></div>`+(S.judged
+     ?`<div class="fb ${S.cutErr?'':'good'}"><p><strong>${S.cutTries>1?'再挑戦：':''}${S.cutErr?`${S.cutErr}か所ちがいます`:'完璧な区切り！'}</strong><br>${S.cutErr?'点線＝入れ忘れ、うすい赤＝不要な区切り。もう一度挑戦するか、正しい区切りで品詞へ進もう。':'その調子で品詞を当てよう。'}${S.cutTries>1?'<br><small>※得点と正答率は最初の挑戦で記録されます。</small>':''}</p>
+       <div class="row" style="margin:0"><button class="back" data-act="recut">もう一度区切る</button><button class="main" data-act="topos">${S.wi||S.qi?'品詞分解に戻る':'品詞へ進む'}</button></div></div>`
+     :`<p class="hint">本文の文字と文字のあいだをタップすると、朱の「／」が入ります（もう一度で消える）。句読点の前後は不要です。</p><div class="row"><button class="main" data-act="judge">区切りを判定</button><button class="back" data-act="clear">全部消す</button></div>`)+`</div>`}
+  else{const t=tok(),qq=t.qs[S.qi],fb=S.fb,lg=S.log[S.queue[S.wi]]||[];
+    const trail=t.qs.map((x,k)=>k<S.qi?`<span class="${lg.filter(l=>l.k===x.k).some(l=>!l.ok)?'x':''}">${disp(x,x.a)}</span>`:k===S.qi?`<span class="now">${x.k}？</span>`:'').join('');
+    q=`<div class="sheet pad q"><div class="qh"><span class="qw">${t.w}</span><span class="qk">の${qq.k}は？</span></div><div class="trail">${trail}</div>
+    ${picker(qq,fb)}
+    ${fb&&!fb.ok?`<div class="fb"><p><strong>正解は「${disp(qq,qq.a)}」</strong><br>${t.w}：${t.desc}</p><button class="main" data-act="next">次へ</button></div>`:''}</div>`}
+  const jw0=document.getElementById('jwrap'),qkey=`${S.i}-${S.phase}-${S.wi}-${S.qi}`,keep={jx:jw0&&qkey===lastQ?jw0.scrollLeft:null,y:window.scrollY};lastQ=qkey;
+  app.innerHTML=`<div class="bar"><button class="back" data-act="hub">← ToDo</button><span class="ttl">第${KAN[S.i]}段 ${S.phase==='cut'?'Lv1 品詞分解':'Lv2 品詞の分類'}</span>${S.phase==='pos'&&opt0()?`<button class="back" data-act="recut">／ 区切りに再挑戦</button>`:''}
+  <div class="stat"><div>得点<b>${S.score}</b></div><div class="cb">コンボ<b>${S.combo}</b></div><div>倍率<b>×${mult()}</b></div><div>正答<b>${S.ok}/${S.total}</b></div></div></div>
+  <div class="prog"><i style="width:${prog}%"></i></div>
+  <div class="play"><div class="s">${sheet(S.i,S,S.phase==='cut'?'cut':'pos')}</div>${q}</div>`;
+  window.scrollTo(0,keep.y);const jw=document.getElementById('jwrap');if(jw&&keep.jx!==null)jw.scrollLeft=keep.jx;
+  requestAnimationFrame(()=>{centerCur();const sel=jw&&jw.querySelector('.vb.right');
+    if(sel){const r=sel.getBoundingClientRect(),w=jw.getBoundingClientRect();if(r.left<w.left)jw.scrollLeft-=w.left-r.left+12;else if(r.right>w.right)jw.scrollLeft+=r.right-w.right+12}const y=document.getElementById('yomi');if(y&&!y.disabled&&matchMedia('(pointer:fine)').matches)y.focus({preventScroll:true})})}
+
+function pop(txt){const d=document.createElement('div');d.className='pop';d.textContent=txt;document.body.appendChild(d);setTimeout(()=>d.remove(),720)}
+function judge(){const a=chars(S.i),cuts=new Set(S.cuts);let err=0;
+  a.forEach((c,j)=>{const n=a[j+1];if(n&&!c.p&&!n.p&&(c.ti!==n.ti)!==cuts.has(j))err++});
+  S.judged=true;S.cutErr=err;S.cutTries=(S.cutTries||0)+1;
+  if(S.cutTries===1){S.cutFirst=err;S.total++;
+    if(!err){S.ok++;S.combo++;S.max=Math.max(S.max,S.combo);const g=Math.round(50*mult());S.score+=g;pop('+'+g)}
+    else{S.combo=0;S.score+=Math.max(0,50-err*10)}}
+  else if(!err)pop('完璧！');
+  touch();render()}
+function answer(v){if(S.fb||S.phase!=='pos')return;const t=tok(),qq=t.qs[S.qi],j=S.queue[S.wi];
+  if(qq.ui==='yomi'){v=String(v||'').trim();if(!v)return}
+  const ok=qq.ui==='yomi'?qq.alt.includes(hira(v)):v===qq.a;
+  (S.log[j]=S.log[j]||[]).push({k:qq.k,a:qq.a,pick:v,ok});S.total++;
+  if(ok){S.ok++;S.combo++;S.max=Math.max(S.max,S.combo);const g=Math.round(10*mult());S.score+=g;pop('+'+g)}else S.combo=0;
+  S.fb={pick:v,ok};touch();render();
+  if(ok){const cur=S;setTimeout(()=>{if(S===cur&&S.fb&&S.fb.ok)next()},560)}}
+function next(){S.fb=null;const t=tok();S.qi++;
+  if(S.qi>=t.qs.length){S.done.push(S.queue[S.wi]);S.qi=0;S.wi++}
+  if(S.wi>=S.queue.length)finish();else{touch();render()}}
+function finish(){S.phase='end';const acc=S.total?Math.round(S.ok/S.total*100):0;S.rank=acc>=95?'S':acc>=85?'A':acc>=70?'B':'C';S.acc=acc;
+  const b=P.best[S.i];if(!b||S.score>b.score)P.best[S.i]={score:S.score,rank:S.rank};
+  const snap=JSON.parse(JSON.stringify(S));snap.fin=Date.now();const r=P.runs[S.i];if(!r||acc>=r.acc)P.runs[S.i]=snap;touch();render();window.scrollTo(0,0)}
+function result(){
+  const rows=words(S.i).map(j=>{const t=DATA[S.i][j],l=S.log[j]||[],bad=l.filter(x=>!x.ok);
+    return`<tr class="${bad.length?'ng':''}"><td class="wd">${t.w}</td><td>${t.desc}${bad.map(x=>`<span class="x">✕ ${esc(x.k)}：「${esc(x.k==='基本形'?jlabel(x.pick):x.pick)}」と回答</span>`).join('')}</td><td>${l.length?(bad.length?'✕':'○'):'—'}</td></tr>`}).join('');
+  app.innerHTML=`<div class="bar"><button class="back" data-act="hub">← ToDo</button><span class="ttl">第${KAN[S.i]}段 Lv2 の結果</span></div>
+  <div class="sheet pad res"><div class="rank ${S.rank}">${S.rank}</div><div><div class="nums"><div>得点<b>${S.score}</b></div><div>正答率<b>${S.acc}%</b></div><div>最大コンボ<b>${S.max}</b></div></div>
+  <div class="row"><button class="main" data-act="lv3">Lv3 現代語訳へ</button><button class="back" data-act="retry" data-i="${S.i}">最初からやり直す</button></div></div></div>
+  <div class="sec">あなたの品詞分解<span>波線＝一度まちがえた語</span></div>${sheet(S.i,S,'ann')}
+  <div class="sheet pad" style="margin-top:14px"><table class="stack"><thead><tr><th>語</th><th>品詞分解</th><th>結果</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+/* ---------- 提出用PDF ---------- */
+const PW=1240,PH=1754,FM='"Shippori Mincho",serif',FG='"Zen Kaku Gothic New",sans-serif';
+const C={ink:'#1b1b1f',shu:'#d23a1e',ai:'#1f4f8f',mute:'#6b6a66',line:'#d6d2c6',band:'#fbe7e2',mu:'#6a3d8f',muw:'#f0e8f7'};
+function loadJsPDF(){return new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf);const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('jspdf'));s.onerror=()=>rej(new Error('jspdf'));document.head.appendChild(s)})}
+function stageInfo(i){const st=rep(i);
+  if(!st)return{st,state:'未着手',acc:0,miss:0,rank:'—'};
+  const acc=st.total?Math.round(st.ok/st.total*100):0;
+  const miss=Object.values(st.log||{}).flat().filter(x=>!x.ok).length+(st.cutFirst?1:0);
+  return{st,state:st.phase==='end'?'完了':st.phase==='cut'?'区切り中':'途中',acc,miss,rank:st.phase==='end'?st.rank:'—'}}
+function vch(x,ch,cx,y,fs){const cy=y+fs/2;
+  if('、。'.includes(ch)){x.fillText(ch,cx+fs*.5,cy-fs*.5);return}
+  if('「」（）ー―…〜'.includes(ch)){x.save();x.translate(cx,cy);x.rotate(Math.PI/2);x.fillText(ch,0,0);x.restore();return}
+  if('っゃゅょァィゥェォッャュョぁぃぅぇぉ'.includes(ch)){x.fillText(ch,cx+fs*.1,cy-fs*.1);return}
+  x.fillText(ch,cx,cy)}
+function vstr(x,s,cx,y,fs,font,color){x.font=font;x.fillStyle=color;for(const ch of s){vch(x,ch,cx,y,fs);y+=fs}return y}
+function hwrap(x,s,x0,y,maxW,lh,font,color){x.font=font;x.fillStyle=color;x.textAlign='left';
+  for(const par of String(s||'').split('\n')){let line='';for(const ch of par){if(x.measureText(line+ch).width>maxW){x.fillText(line,x0,y);y+=lh;line=ch}else line+=ch}x.fillText(line,x0,y);y+=lh}return y}
+function hlines(x,s,maxW,font){x.font=font;let n=0;for(const par of String(s||'').split('\n')){let line='';n++;for(const ch of par){if(x.measureText(line+ch).width>maxW){n++;line=ch}else line+=ch}}return n}
+function layoutStage(i,fs,Y0,Y1){
+  const toks=DATA[i],st=rep(i),done=new Set(st?st.done:[]),slashes=st&&(st.phase!=='cut'||st.judged);
+  const cols=[[]];let y=Y0;const lfs=fs*.44;
+  toks.forEach((t,j)=>{
+    if(t.p){const nx=toks[j+1],fx=nx&&!nx.p&&PFX.includes(t.w);if(y+fs>Y1){cols.push([]);y=Y0}cols[cols.length-1].push({t,y,p:1,fx});y+=fs+(fx?fs*.5:0);return}
+    const nx=toks[j+1],sl=slashes&&nx&&!nx.p,lab=done.has(j)?t.lab:'',bad=st&&(st.log[j]||[]).some(x=>!x.ok);
+    const hW=[...t.w].length*fs,need=Math.max(hW+(sl?fs*.5:0),lab.length*lfs+fs*.3);
+    if(y+need>Y1&&y>Y0){cols.push([]);y=Y0}
+    cols[cols.length-1].push({t,y,hW,sl,lab,bad});y+=need});
+  return cols}
+/* ---------- コピー＆ペースト禁止 ---------- */
+const noCP=e=>{e.preventDefault();e.stopPropagation();
+  if(e.type!=='copy'&&e.type!=='cut'){if(VIEW==='trans'&&P.trans[VI])P.trans[VI].paste=(P.trans[VI].paste||0)+1;else if(VIEW==='scene'&&P.cmp[VI])P.cmp[VI].paste=(P.cmp[VI].paste||0)+1;persist()}
+  toast('このアプリではコピー＆ペーストは使えません。自分の言葉で書こう。')};
+['paste','copy','cut','drop'].forEach(ev=>document.addEventListener(ev,noCP,true));
+document.addEventListener('beforeinput',e=>{if(/^insertFrom(Paste|Drop|Yank)/.test(e.inputType))noCP(e)},true);
+document.addEventListener('dragstart',e=>e.preventDefault(),true);
+function dl(blob,fname){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`};
+/* ---------- ホーム ---------- */
+const LVN=['区切り','品詞','訳','問題'];
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function home(){S=null;VIEW='home';
+  const n=DATA.length,c=fn=>DATA.filter((_,i)=>fn(i)).length,nc=SCENES.filter((_,k)=>sceneDone(k)).length;
+  app.innerHTML=`<div class="hero"><div><h1>『源氏物語』「桐壺」<em>テスト勉強</em></h1><p class="range">若宮の成長（「月日経て、若宮参りたまひぬ」〜「人の御さまなりける」）</p>
+  <p class="lead">各段で、品詞分解 → 品詞の分類 → 自分の現代語訳 → テスト対策問題 の順に進めます。訳ができた場面から、与謝野晶子・谷崎潤一郎・角田光代の訳を読み比べよう。</p>
+  <div class="prof1"><label class="f">名前（提出用PDFに入ります）<input class="fld" id="h-name" autocomplete="name" placeholder="自分の名前" value="${esc(P.name)}"></label></div></div>
+  ${sheet(1,{done:words(1),log:{},queue:[],wi:0},'ann','hv')}</div>
+  <div class="sumrow">${[[`${c(lv2)}/${n}`,'品詞の分類'],[`${c(lv3)}/${n}`,'現代語訳'],[`${c(lv4)}/${n}`,'テスト対策問題'],[`${nc}/${SCENES.length}`,'比べ読み']].map(([v,l])=>`<div class="sum"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="sec">本文<span>全${n}段。どの段からでも始められます</span></div>
+  <div class="stages">${DATA.map((d,i)=>{const tx=plain(i).replace(/[「」]/g,''),r=P.runs[i],ds=[lv1(i),lv2(i),lv3(i),lv4(i)],t=P.test[i];
+    return`<button class="st" data-act="open" data-i="${i}"><span class="n">第${KAN[i]}段</span>${r?`<span class="rk ${r.rank}">${r.rank}</span>`:''}<span class="tx">${tx.slice(0,14)}${tx.length>14?'…':''}</span><span class="todos">${LVN.map((l,k)=>`<i class="${ds[k]?'on':''}">${ds[k]?'✓':k+1} ${l}${k===3&&t?` ${t.best}/${QS[i].length}`:''}</i>`).join('')}</span></button>`}).join('')}</div>
+  <div class="sec">訳の比べ読み<span>場面の段をすべて訳し終えると、読み比べられます</span></div>
+  <div class="scns">${SCENES.map((s,k)=>{const op=sceneOpen(k),dn=sceneDone(k),cm=P.cmp[k];
+    return`<button class="scn${dn?' done':''}${op?'':' lock'}" data-act="scene" data-i="${k}"><span class="n">場面${k+1}　第${KAN[s.a]}〜${KAN[s.b]}段</span><b>${s.t}</b><span class="stt">${dn?`完了 ✓　好きな訳：${esc(cm.who)}`:op?(cm&&cm.who?'途中':'読み比べられます'):`第${KAN[s.a]}〜${KAN[s.b]}段の現代語訳を終えると開きます`}</span></button>`}).join('')}</div>
+  <div class="sec">まとめテスト<span>全${n}段の問題（${QS.flat().length}問）から出題。何度でも挑戦できます</span></div>
+  <div class="sheet pad"><div class="row" style="margin:0">${[10,20].map(m=>`<button class="main" data-act="mtest" data-n="${m}">${m}問</button>`).join('')}<button class="back" data-act="mtest" data-n="0">全${QS.flat().length}問</button></div>
+  <p class="hint" style="margin:10px 0 0">${P.mt?`前回：${P.mt.last.ok}/${P.mt.last.n}問正解　最高正答率：${P.mt.best}%`:'まだ挑戦していません。'}</p></div>
+  <div class="sec">提出用PDF<span>品詞分解・現代語訳・テスト対策の結果・比べ読みをまとめます</span></div>
+  <div class="sheet pad"><div class="row" style="margin:0"><button class="main" data-act="pdf">PDFを作成して保存</button></div>
+  <p class="msg" id="p-msg">保存したPDFを、Google Classroom の課題に添付して提出しましょう。</p></div>
+  <div class="sec">データの保存<span>記録はこの端末のブラウザにだけ残ります</span></div>
+  <div class="sheet pad"><p class="hint" style="margin:0 0 10px">別の端末で続けるときや、ブラウザの記録を消すときは、「データを保存」でファイルに残し、続ける端末で「保存データを読み込む」を押してください。</p>
+  <div class="row" style="margin:0"><button class="back" data-act="backup">データを保存</button><button class="back" data-act="loadfile">保存データを読み込む</button></div><p class="msg" id="b-msg"></p></div>`}
+function fresh(i){
+  const ws=words(i),queue=ws.slice();
+  S=P.stages[i]={i,queue,phase:'cut',cuts:[],judged:false,cutErr:0,wi:0,qi:0,score:0,combo:0,max:0,ok:0,total:0,log:{},fb:null,done:[],at:Date.now()};
+  VIEW='game';touch();render();window.scrollTo(0,0)}
+function go(v,i){VIEW=v;VI=i;if(v==='game')S=P.stages[i];render();window.scrollTo(0,0)}
+const myTrans=i=>`<div class="mybox sheet pad"><div class="rlbl" style="text-align:left;margin:0 0 4px">あなたの現代語訳</div><div class="mine" style="margin:0">${esc((P.trans[i]&&P.trans[i].text)||'（まだありません）')}</div></div>`;
+
+/* ---------- 段のToDo ---------- */
+function hub(i){VIEW='hub';VI=i;S=null;const st=P.stages[i],run=P.runs[i],tr=P.trans[i]||{},te=P.test[i];
+  const shown=lv2(i)?run:st&&st.cutTries?st:null;
+  const item=(n,ttl,done,lock,stat,btns)=>`<div class="todo${done?' done':''}${lock?' lock':''}"><span class="lvn">Lv${n}</span><div><b>${ttl}</b><span class="stt">${lock?'ひとつ前のレベルを終えると挑戦できます':stat}</span></div><div class="tbtn">${lock?'':btns}</div></div>`;
+  let s1='未挑戦',b1=`<button class="main" data-act="lv1">挑戦する</button>`;
+  if(st&&st.cutTries){s1=`完了 ✓　最初の挑戦：${st.cutFirst?st.cutFirst+'か所ミス':'完璧'}`;b1=`<button class="back" data-act="lv1">再挑戦</button>`}
+  else if(lv1(i)){s1='完了 ✓';b1=`<button class="back" data-act="lv1">再挑戦</button>`}
+  else if(st&&st.cuts&&st.cuts.length){s1='区切り中';b1=`<button class="main" data-act="lv1">続きから</button>`}
+  let s2='未挑戦',b2=`<button class="main" data-act="lv2">始める</button>`;
+  if(st&&st.cutTries&&st.phase!=='end'&&(st.wi||st.qi)){s2=`途中（${st.wi} / ${st.queue.length}語）`;b2=`<button class="main" data-act="lv2">続きから</button>`}
+  if(run){s2=`完了 ✓　最高正答率 ${run.acc}%（${run.rank}）`;
+    b2=st&&st.phase==='end'?`<button class="back" data-act="lv2">結果を見る</button><button class="back" data-act="retry" data-i="${i}">やり直す</button>`:st&&st.cutTries?`<button class="main" data-act="lv2">続きから</button>`:`<button class="back" data-act="retry" data-i="${i}">やり直す</button>`}
+  const s3=tr.done?`完了 ✓（${(tr.text||'').length}字）`:tr.text?`下書き（${tr.text.length}字）`:'未着手',b3=`<button class="${tr.done?'back':'main'}" data-act="lv3">${tr.done?'見直す':tr.text?'続きを書く':'書く'}</button>`;
+  const nq=QS[i].length,s4=te?`完了 ✓　最高 ${te.best}/${nq}問　前回 ${te.last}/${nq}問`:'未挑戦',b4=`<button class="${te?'back':'main'}" data-act="lv4">${te?'もう一度':'解く'}</button>`;
+  const k=sceneOf(i),sc=SCENES[k];
+  app.innerHTML=`<div class="bar"><button class="back" data-act="home">← 段の一覧</button><span class="ttl">第${KAN[i]}段のToDo</span></div>
+  <div class="play"><div class="s">${shown?sheet(i,shown,'ann'):sheet(i,null,'plain')}${myTrans(i)}</div>
+  <div class="q">${item(1,'品詞分解（／を入れる）',lv1(i),false,s1,b1)}${item(2,'品詞の分類',lv2(i),!lv1(i),s2,b2)}${item(3,'自分の現代語訳',lv3(i),!lv2(i),s3,b3)}${item(4,`テスト対策問題（${nq}問）`,lv4(i),!lv3(i),s4,b4)}
+  ${run&&run.acc===100?`<div class="todo bonus"><span class="lvn">★</span><div><b>一語ずつ確認</b><span class="stt">正答率100%達成！ 好きな語を選んで、何度でも問題に挑戦できます（記録には残りません）</span></div><div class="tbtn"><button class="main" data-act="drill">確認する</button></div></div>`:''}
+  <div class="todo${sceneDone(k)?' done':''}${sceneOpen(k)?'':' lock'}" style="border-left:5px solid var(--mu)"><span class="lvn" style="background:var(--mu)">比</span><div><b>場面${k+1}の比べ読み</b><span class="stt">${sceneDone(k)?'完了 ✓':sceneOpen(k)?'この場面の訳がそろいました。読み比べよう':`第${KAN[sc.a]}〜${KAN[sc.b]}段の現代語訳がそろうと開きます`}</span></div><div class="tbtn">${sceneOpen(k)?`<button class="${sceneDone(k)?'back':'main mu'}" data-act="scene" data-i="${k}">${sceneDone(k)?'見直す':'読み比べる'}</button>`:''}</div></div>
+  <div class="row" style="justify-content:space-between">${i>0?`<button class="back" data-act="open" data-i="${i-1}">← 前の段</button>`:'<span></span>'}${i<DATA.length-1?`<button class="back" data-act="open" data-i="${i+1}">次の段へ →</button>`:''}</div></div></div>`}
+
+/* ---------- Lv3 現代語訳（ヒントつき） ---------- */
+function trans(i){VIEW='trans';VI=i;S=null;const tr=P.trans[i]||(P.trans[i]={text:'',done:false,paste:0,at:0});const shown=rep(i);
+  app.innerHTML=`<div class="bar"><button class="back" data-act="hub">← 第${KAN[i]}段のToDo</button><span class="ttl">Lv3 自分の現代語訳</span></div>
+  <div class="play"><div class="s">${shown?sheet(i,shown,'ann'):sheet(i,null,'plain')}</div>
+  <div class="sheet pad q"><div class="qh"><span class="qw">現代語訳</span><span class="qk">採点はありません</span></div>
+  <details class="hintbox" open><summary>訳のヒント</summary>
+   <p class="subj"><b>だれの話？</b>${esc(SUBJ[i])}</p>
+   <table class="gl"><tbody>${GLOSS[i].map(([w,m])=>`<tr><th>${esc(w)}</th><td>${esc(m)}</td></tr>`).join('')}</tbody></table></details>
+  <textarea id="tr" rows="7" spellcheck="false" autocomplete="off" placeholder="現代語で入力してください">${esc(tr.text)}</textarea>
+  <div class="row" style="justify-content:space-between"><span class="cnt" id="tr-n">${tr.text.length}字・自動保存</span>
+  <button class="main" data-act="trdone">${tr.done?'見直し完了':'現代語訳を完了にする'}</button></div><p class="msg" id="tr-msg"></p></div></div>`}
+
+/* ---------- Lv4 テスト対策問題（四択）／まとめテスト ---------- */
+const KANA=['ア','イ','ウ','エ'];
+let T=null;
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(k+1);[a[k],a[j]]=[a[j],a[k]]}return a}
+function startTest(i,n){
+  const pool=i==null?DATA.flatMap((_,s)=>QS[s].map((_,k)=>({s,k}))):QS[i].map((_,k)=>({s:i,k}));
+  let items=i==null?shuffle(pool):pool;if(i==null&&n)items=items.slice(0,n);
+  T={i,items:items.map(o=>Object.assign(o,{ord:shuffle([0,1,2,3]),pick:null})),qi:0};
+  VIEW='test';testView();window.scrollTo(0,0)}
+function qsheet(s,w){const a=chars(s),t=plain(s),at=w?t.indexOf(w):-1,len=w?w.length:0;let h='';
+  a.forEach((c,j)=>{h+=`<span class="ch${c.p?' p':''}${at>=0&&j>=at&&j<at+len?' bl':''}">${c.ch}</span>`});
+  return`<div class="sheet vt tq" id="vt">${h}</div>`}
+function testView(){
+  if(T.qi>=T.items.length)return testEnd();
+  const it=T.items[T.qi],q=QS[it.s][it.k],done=it.pick!=null,ok=done&&it.pick===0;
+  const back=T.i==null?`<button class="back" data-act="home">← 段の一覧</button>`:`<button class="back" data-act="hub">← 第${KAN[T.i]}段のToDo</button>`;
+  const okN=T.items.slice(0,T.qi+(done?1:0)).filter(x=>x.pick===0).length;
+  app.innerHTML=`<div class="bar">${back}<span class="ttl">${T.i==null?'まとめテスト':`第${KAN[T.i]}段 Lv4 テスト対策問題`}</span><div class="stat"><div>問題<b>${T.qi+1}/${T.items.length}</b></div><div>正解<b>${okN}</b></div></div></div>
+  <div class="prog"><i style="width:${(T.qi+(done?1:0))/T.items.length*100}%"></i></div>
+  <div class="play"><div class="s">${qsheet(it.s,q.w)}<p class="hint" style="margin-top:8px">第${KAN[it.s]}段　${q.w?'朱の傍線部が問われている部分です。':''}</p></div>
+  <div class="sheet pad q"><div class="qh"><span class="qw">問${T.qi+1}</span></div><p class="qq">${esc(q.q)}</p>
+  <div class="opts">${it.ord.map((c,k)=>{let cl='';if(done){if(c===0)cl='right';else if(c===it.pick)cl='wrong'}
+    return`<button class="opt ${cl}" data-act="tans" data-v="${c}" ${done?'disabled':''}><span class="ok">${KANA[k]}</span><span>${esc(q.c[c])}</span></button>`}).join('')}</div>
+  ${done?`<div class="fb ${ok?'good':''}"><p><strong>${ok?'正解！':`正解は「${esc(q.c[0])}」`}</strong><br>${esc(q.e)}</p><button class="main" data-act="tnext">${T.qi+1<T.items.length?'次の問題へ':'結果を見る'}</button></div>`:''}</div></div>`}
+function testEnd(){const n=T.items.length,ok=T.items.filter(x=>x.pick===0).length,now=Date.now();
+  if(T.retry){}
+  else if(T.i!=null){const p=P.test[T.i];P.test[T.i]={done:true,best:Math.max(ok,p?p.best:0),last:ok,n,tries:(p?p.tries||0:0)+1,at:now}}
+  else{const a=pct(ok,n);P.mt={best:Math.max(a,P.mt?P.mt.best:0),last:{ok,n},at:now}}
+  P.at=now;persist();VIEW='tres';
+  const miss=T.items.filter(x=>x.pick!==0);
+  app.innerHTML=`<div class="bar">${T.i==null?`<button class="back" data-act="home">← 段の一覧</button>`:`<button class="back" data-act="hub">← 第${KAN[T.i]}段のToDo</button>`}<span class="ttl">${T.i==null?'まとめテスト':`第${KAN[T.i]}段 テスト対策問題`}の結果</span></div>
+  <div class="sheet pad res"><div class="rank sc ${ok===n?'S':pct(ok,n)>=80?'A':pct(ok,n)>=60?'B':'C'}"><span>${ok}<small>/${n}</small></span></div><div><div class="nums"><div>正答率<b>${pct(ok,n)}%</b></div>${T.retry?'':T.i!=null?`<div>最高<b>${P.test[T.i].best}/${P.test[T.i].n}</b></div>`:`<div>最高正答率<b>${P.mt.best}%</b></div>`}</div>
+  ${T.retry?'<p class="hint" style="margin:8px 0 0">解き直しの結果は、記録には残りません。</p>':''}<div class="row">${miss.length?`<button class="main" data-act="tmiss">まちがえた${miss.length}問だけ解き直す</button>`:''}<button class="back" data-act="tagain">${T.i==null?'別の問題で':'もう一度'}挑戦</button>${T.i!=null&&T.i<DATA.length-1?`<button class="back" data-act="open" data-i="${T.i+1}">次の段へ →</button>`:''}</div></div></div>
+  ${miss.length?`<div class="sec">まちがえた問題<span>解説を読んで確かめよう</span></div>${miss.map(x=>{const q=QS[x.s][x.k];return`<div class="sheet pad mq"><p class="hint" style="margin:0">第${KAN[x.s]}段${q.w?`　傍線部「${esc(q.w)}」`:''}</p><p class="qq">${esc(q.q)}</p><p class="mq-a"><span class="x">あなたの答え：${esc(q.c[x.pick])}</span><span class="o">正解：${esc(q.c[0])}</span></p><p class="hint" style="margin:0">${esc(q.e)}</p></div>`}).join('')}`:'<p class="note">全問正解です。</p>'}`;
+  window.scrollTo(0,0)}
+
+/* ---------- 訳の比べ読み（場面ごと） ---------- */
+const TAGS=['読みやすい','原文に近い','場面が目に浮かぶ','言葉がきれい','気持ちが伝わる','説明がていねい','今の言葉に近い','雰囲気がある','短くてわかりやすい'];
+const WHO=[...TRANS.map(t=>t.name+'訳'),KAKUTA+'訳（教科書）'];
+function sceneView(k){VIEW='scene';VI=k;S=null;const s=SCENES[k];
+  if(!sceneOpen(k)){app.innerHTML=`<div class="bar"><button class="back" data-act="home">← 段の一覧</button><span class="ttl">場面${k+1}の比べ読み</span></div>
+    <div class="sheet pad"><p>第${KAN[s.a]}〜${KAN[s.b]}段の現代語訳（Lv3）を終えると、読み比べられます。</p><div class="row">${Array.from({length:s.b-s.a+1},(_,j)=>s.a+j).filter(i=>!lv3(i)).map(i=>`<button class="back" data-act="open" data-i="${i}">第${KAN[i]}段へ</button>`).join('')}</div></div>`;return}
+  const cm=P.cmp[k]||(P.cmp[k]={who:'',tags:[],why:'',mimic:'',done:false,at:0});
+  const segs=Array.from({length:s.b-s.a+1},(_,j)=>s.a+j);
+  const mine=segs.map(i=>(P.trans[i]&&P.trans[i].text||'').trim()).join('');
+  app.innerHTML=`<div class="bar"><button class="back" data-act="home">← 段の一覧</button><span class="ttl">場面${k+1}　${s.t}</span></div>
+  <div class="sheet pad"><div class="rlbl" style="text-align:left">原文（第${KAN[s.a]}〜${KAN[s.b]}段）</div><p class="gen">${segs.map(i=>esc(plain(i))).join('')}</p></div>
+  <div class="cmpg">
+   <div class="tcard me"><div class="th">あなたの現代語訳</div><div class="tb">${esc(mine)}</div></div>
+   ${TRANS.map(t=>`<div class="tcard"><div class="th">${t.name}訳</div><div class="tb">${esc(t.scenes[k])}</div></div>`).join('')}
+   <div class="tcard kk"><div class="th">${KAKUTA}訳</div><div class="tb">教科書の角田光代訳の、この場面にあたるところを開いて読もう。<br><small>角田訳は著作権のある訳なので、このアプリには載せていません。</small></div></div></div>
+  <div class="sheet pad q" style="margin-top:16px">
+   <div class="wq"><b>1　いちばん好きな訳はどれ？</b><div class="pills">${WHO.map(w=>`<button class="pl ${cm.who===w?'on':''}" data-act="cwho" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>
+   <div class="wq"><b>2　好きな理由は？（いくつ選んでもよい）</b><div class="pills">${TAGS.map(t=>`<button class="pl ${cm.tags.includes(t)?'on':''}" data-act="ctag" data-v="${t}">${t}</button>`).join('')}</div></div>
+   <label class="wq"><b>3　理由を、本文の言葉を一つ挙げて書こう（20字以上）</b><textarea id="cwhy" data-cf="why" rows="3" spellcheck="false" placeholder="例：谷崎訳の「薄気味悪くさえお思いになります」が、帝の不安がよく伝わって好きだ。">${esc(cm.why)}</textarea><span class="cnt" id="cwn">${[...cm.why.trim()].length}字</span></label>
+   <label class="wq"><b>4　自分の訳にまねしたい言い回し（あれば）</b><input class="fld" id="cmim" data-cf="mimic" autocomplete="off" placeholder="例：与謝野訳の「御心中をだれにもお洩らしにならなかった」" value="${esc(cm.mimic)}"></label>
+   <div class="row" style="justify-content:flex-end"><button class="main mu" data-act="cdone">${cm.done?'見直し完了':'比べ読みを完了にする'}</button></div><p class="msg" id="c-msg"></p></div>`}
+
+function render(){
+  if(VIEW==='home')return home();if(VIEW==='hub')return hub(VI);if(VIEW==='trans')return trans(VI);if(VIEW==='drill')return drill(VI);
+  if(VIEW==='test')return testView();if(VIEW==='scene')return sceneView(VI);
+  if(!S)return home();
+  return game()}
+
+/* ---------- 確認ダイアログ ---------- */
+function ask(title,body){return new Promise(res=>{const d=document.createElement('div');d.id='dlg';d.className='modal';
+  d.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><p class="dlg-t">${esc(title)}</p><p class="dlg-b">${esc(body)}</p><div class="row" style="justify-content:flex-end"><button class="back" data-a="no">やめる</button><button class="main" data-a="ok">はい</button></div></div>`;
+  document.body.appendChild(d);d.querySelector('[data-a=ok]').focus();
+  const done=v=>{d.remove();res(v)};
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(e.target===d||(b&&b.dataset.a==='no'))done(false);else if(b&&b.dataset.a==='ok')done(true)})})}
+
+/* ---------- 操作 ---------- */
+app.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='backup')backup();else if(a==='loadfile')pickFile();
+  else if(a==='home'){home();window.scrollTo(0,0)}else if(a==='open')go('hub',+el.dataset.i);else if(a==='retry')fresh(+el.dataset.i);
+  else if(a==='hub')go('hub',S?S.i:(VIEW==='test'||VIEW==='tres')&&T&&T.i!=null?T.i:VI);
+  else if(a==='lv1'){const i=VIEW==='hub'?VI:S.i,st=P.stages[i];if(!st)return fresh(i);S=st;if(st.cutTries){st.phase='cut';st.judged=false;st.cuts=[]}VIEW='game';touch();render();window.scrollTo(0,0)}
+  else if(a==='lv2'){const i=VIEW==='hub'?VI:S.i,st=P.stages[i];if(!st)return fresh(i);S=st;if(st.phase==='cut'&&st.cutTries)st.phase=st.wi>=st.queue.length?'end':'pos';VIEW='game';touch();render();window.scrollTo(0,0)}
+  else if(a==='lv3')go('trans',S?S.i:VI);
+  else if(a==='lv4')startTest(VI);
+  else if(a==='trdone'){const tr=P.trans[VI];if(!tr.text.trim()){const m=document.getElementById('tr-msg');m.textContent='現代語訳を書いてから完了にしよう。';m.className='msg err';return}
+    tr.done=true;tr.at=Date.now();P.at=tr.at;persist();const k=sceneOf(VI);if(sceneOpen(k)&&!sceneDone(k))toast(`場面${k+1}の訳がそろいました。比べ読みができます。`);go('hub',VI)}
+  else if(a==='tans'){const it=T.items[T.qi];if(it.pick!=null)return;it.pick=+el.dataset.v;testView()}
+  else if(a==='tnext'){T.qi++;testView();window.scrollTo(0,0)}
+  else if(a==='tmiss'){const miss=T.items.filter(x=>x.pick!==0).map(x=>({s:x.s,k:x.k,ord:shuffle([0,1,2,3]),pick:null}));T={i:T.i,items:miss,qi:0,retry:true,n:T.n};VIEW='test';testView();window.scrollTo(0,0)}
+  else if(a==='tagain'){startTest(T.i,T.i==null?T.n:0)}
+  else if(a==='mtest'){const n=+el.dataset.n;startTest(null,n);T.n=n}
+  else if(a==='scene'){go('scene',+el.dataset.i)}
+  else if(a==='cwho'){const cm=P.cmp[VI];cm.who=el.dataset.v;cm.at=Date.now();persist();sceneView(VI)}
+  else if(a==='ctag'){const cm=P.cmp[VI],t=el.dataset.v,k=cm.tags.indexOf(t);k>=0?cm.tags.splice(k,1):cm.tags.push(t);cm.at=Date.now();persist();el.classList.toggle('on')}
+  else if(a==='cdone'){const cm=P.cmp[VI],m=document.getElementById('c-msg'),miss=[];
+    if(!cm.who)miss.push('いちばん好きな訳を選ぼう');if(!cm.tags.length)miss.push('好きな理由を一つ以上選ぼう');if([...cm.why.trim()].length<20)miss.push('理由を20字以上で書こう');
+    if(miss.length){m.textContent=miss.join('／');m.className='msg err';return}
+    cm.done=true;cm.at=Date.now();P.at=cm.at;persist();home();window.scrollTo(0,0);toast(`場面${VI+1}の比べ読みを完了にしました。`)}
+  else if(a==='gap'&&!S.judged){const j=+el.dataset.j,k=S.cuts.indexOf(j);k>=0?S.cuts.splice(k,1):S.cuts.push(j);el.classList.toggle('on');touch()}
+  else if(a==='clear'){S.cuts=[];touch();render()}
+  else if(a==='judge')judge();
+  else if(a==='topos'){S.phase=S.wi>=S.queue.length?'end':'pos';touch();render()}
+  else if(a==='recut'){S.phase='cut';S.judged=false;S.cuts=[];touch();render();window.scrollTo(0,0)}
+  else if(a==='ans')VIEW==='drill'?dAnswer(el.dataset.v):answer(el.dataset.v);else if(a==='next')next();
+  else if(a==='yomi')(VIEW==='drill'?dAnswer:answer)(document.getElementById('yomi').value);
+  else if(a==='drill'){D=null;drill(VI);window.scrollTo(0,0)}
+  else if(a==='dpick'){D.j=+el.dataset.j;D.qi=0;D.fb=null;drill(D.i)}
+  else if(a==='dnext'){D.fb=null;D.qi++;drill(D.i)}
+  else if(a==='dagain'){D.qi=0;D.fb=null;drill(D.i)}
+  else if(a==='pdf')askPdf(el)});
+app.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='tr'){const tr=P.trans[VI];tr.text=t.value;tr.at=Date.now();P.at=tr.at;persist();const n=document.getElementById('tr-n');if(n)n.textContent=`${tr.text.length}字・自動保存`}
+  else if(t.id==='h-name'){P.name=t.value.trim();persist()}
+  else if(t.dataset.cf){const cm=P.cmp[VI];cm[t.dataset.cf]=t.value;cm.at=Date.now();P.at=cm.at;persist();const el=document.getElementById('cwn');if(el&&t.dataset.cf==='why')el.textContent=`${[...t.value.trim()].length}字`}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='yomi'&&!e.isComposing){e.preventDefault();(VIEW==='drill'?dAnswer:answer)(e.target.value);return}
+  if(!S||VIEW!=='game'||e.key!=='Enter'||['BUTTON','INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  if(S.phase==='cut')S.judged?(S.phase=S.wi>=S.queue.length?'end':'pos',touch(),render()):judge();else if(S.phase==='pos'&&S.fb&&!S.fb.ok)next()});
+
+/* ---------- 保存データ（ダウンロード／読み込み） ---------- */
+function backup(){persist();
+  const data={app:APPID,v:1,savedAt:new Date().toISOString(),P};
+  const fname=`桐壺テスト勉強_${P.name||'名前なし'}_${stamp()}.json`.replace(/[\\/:*?"<>|\s]+/g,'_');
+  dl(new Blob([JSON.stringify(data)],{type:'application/json'}),fname);
+  const m=document.getElementById('b-msg');if(m){m.textContent=`「${fname}」を保存しました。ダウンロードフォルダに入っています。`;m.className='msg ok'}else toast('保存データをダウンロードしました。')}
+function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(e){}
+    if(!d||d.app!==APPID||!d.P){toast('このアプリの保存データではないようです。');return}
+    merge(d.P);persist();home();toast('保存データを読み込みました。')};i.click()}
+
+/* ---------- 提出用PDF ---------- */
+function askPdf(btn){
+  const nm=document.getElementById('h-name');if(nm&&!P.name){nm.focus();const m=document.getElementById('p-msg');m.textContent='先に、ページ上の「名前」を入れてください。';m.className='msg err';return}
+  const LV=['品詞分解','品詞の分類','現代語訳','テスト対策問題'],miss=[];
+  DATA.forEach((_,i)=>{const m=[lv1(i),lv2(i),lv3(i),lv4(i)].map((d,k)=>d?null:LV[k]).filter(Boolean);if(m.length)miss.push(`第${KAN[i]}段の${m.length===4?'すべて':m.join('・')}`)});
+  const nd=SCENES.map((_,k)=>k).filter(k=>!sceneDone(k));if(nd.length)miss.push(`比べ読み（場面${nd.map(k=>k+1).join('・')}）`);
+  if(!miss.length)return makePdf(btn);
+  ask('まだ終わっていないものがあります',`${miss.slice(0,8).join('、')}${miss.length>8?`ほか${miss.length-8}件`:''}が残っていますが、PDFにしてもよいですか？`).then(ok=>{if(ok)makePdf(btn)})}
+async function makePdf(btn){
+  const msg=document.getElementById('p-msg'),say=(t,c='')=>{if(msg){msg.textContent=t;msg.className='msg '+c}};
+  persist();const name=P.name||'（名前なし）';
+  btn.disabled=true;say('PDFを作成しています…');
+  try{
+    const [{jsPDF}]=await Promise.all([loadJsPDF(),(async()=>{try{const all=STAGES.join('')+GLOSS.flat(2).join('')+SCENES.map(s=>s.t).join('')+WHO.join('')+TAGS.join('')+'提出レポート氏名作成日時テスト対策問題比べ読み好きな訳理由まねしたい言い回し場面段第一二三四五六七八九十完了途中未着手区切り品詞分類正答率ランク現代語訳最高前回問'+name+JSON.stringify(P.trans)+JSON.stringify(P.cmp);
+      await Promise.all([document.fonts.load('600 30px "Shippori Mincho"',all),document.fonts.load('800 40px "Shippori Mincho"',all),document.fonts.load('500 14px "Zen Kaku Gothic New"',all+'0123456789%・／（）'),document.fonts.load('700 20px "Zen Kaku Gothic New"',all)])}catch(e){}})()]);
+    const pages=[];const page=()=>{const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='middle';pages.push(c);return x};
+    const now=new Date(),ds=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const n=DATA.length;
+    let x=page(),y=120;x.textAlign='left';
+    x.fillStyle=C.shu;x.fillRect(90,70,8,96);
+    x.fillStyle=C.ink;x.font=`800 42px ${FM}`;x.fillText('「桐壺」テスト勉強 提出レポート',120,100);
+    x.font=`500 22px ${FG}`;x.fillStyle=C.mute;x.fillText('『源氏物語』桐壺　若宮の成長（第一段〜第二十二段）',122,148);
+    y=220;x.strokeStyle=C.line;x.lineWidth=2;x.strokeRect(90,y,1060,120);
+    x.font=`500 18px ${FG}`;x.fillStyle=C.mute;x.fillText('氏名',116,y+38);x.fillText('作成日時',700,y+38);
+    x.fillStyle=C.ink;x.font=`700 30px ${FG}`;x.fillText(name,116,y+82);x.font=`500 22px ${FG}`;x.fillText(ds,700,y+82);
+    const infos=DATA.map((_,i)=>stageInfo(i));
+    const sOk=infos.reduce((a,f)=>a+(f.st?f.st.ok:0),0),sTot=infos.reduce((a,f)=>a+(f.st?f.st.total:0),0),cnt=fn=>DATA.filter((_,i)=>fn(i)).length;
+    const tOk=DATA.reduce((a,_,i)=>a+(P.test[i]?P.test[i].best:0),0),tAll=QS.flat().length;
+    y=390;[[`${cnt(lv2)}/${n}`,'品詞の分類'],[`${pct(sOk,sTot)}%`,'品詞 正答率'],[`${cnt(lv3)}/${n}`,'現代語訳'],[`${tOk}/${tAll}`,'テスト対策（最高）'],[`${SCENES.filter((_,k)=>sceneDone(k)).length}/${SCENES.length}`,'比べ読み']].forEach(([v,l],k)=>{
+      const bx=90+k*214;x.fillStyle=k===4?C.muw:C.band;x.fillRect(bx,y,198,110);x.fillStyle=k===4?C.mu:C.shu;x.font=`800 34px ${FM}`;x.fillText(v,bx+18,y+46);x.fillStyle=C.mute;x.font=`500 16px ${FG}`;x.fillText(l,bx+18,y+88)});
+    y=540;x.fillStyle=C.ink;x.font=`700 24px ${FM}`;x.fillText('段ごとの結果',90,y);y+=34;
+    const cx=[90,200,350,500,610,720,860,1010];
+    x.font=`500 16px ${FG}`;x.fillStyle=C.mute;['段','区切り','品詞の分類','正答率','ランク','現代語訳','問題（最高）','問題（前回）'].forEach((t,k)=>x.fillText(t,cx[k],y));
+    y+=16;x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(90,y);x.lineTo(1150,y);x.stroke();
+    infos.forEach((f,i)=>{y+=30;x.font=`600 17px ${FG}`;const s=f.st,tr=P.trans[i]||{},te=P.test[i],nq=QS[i].length;
+      const vals=[`第${KAN[i]}段`,s&&s.cutTries?(s.cutFirst?`${s.cutFirst}か所ミス`:'完璧'):'—',!s||!s.cutTries?'—':s.phase==='end'?'完了':'途中',s&&s.total?f.acc+'%':'—',f.rank,tr.done?'完了':tr.text?'下書き':'—',te?`${te.best}/${nq}`:'—',te?`${te.last}/${nq}`:'—'];
+      vals.forEach((t,k)=>{x.fillStyle=t==='完了'||t==='完璧'?C.ai:String(t).includes('ミス')?C.shu:t==='—'?C.mute:C.ink;x.fillText(t,cx[k],y)});
+      y+=12;x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(90,y);x.lineTo(1150,y);x.stroke()});
+    y+=40;x.font=`500 17px ${FG}`;x.fillStyle=C.mute;
+    [`まとめテスト：${P.mt?`前回 ${P.mt.last.ok}/${P.mt.last.n}問・最高正答率 ${P.mt.best}%`:'未挑戦'}`,'次のページから、①縦書きの本文と品詞分解・自分の現代語訳、②訳の比べ読みが続きます。',`貼り付けの試み：訳 ${Object.values(P.trans).reduce((a,t)=>a+(t.paste||0),0)}回・比べ読み ${Object.values(P.cmp).reduce((a,t)=>a+(t.paste||0),0)}回`].forEach(t=>{x.fillText(t,90,y);y+=30});
+    /* ① 縦書き：本文・品詞分解・現代語訳 */
+    const fs_=30,pitch=76,Y0=150,Y1=PH-120,XR=PW-90,XL=90;let X=XR;x=null;
+    const vhead=t=>{x=page();x.textAlign='left';x.font=`500 16px ${FG}`;x.fillStyle=C.mute;x.fillText(t,90,80);x.strokeStyle=C.line;x.beginPath();x.moveTo(90,100);x.lineTo(PW-90,100);x.stroke();X=XR};
+    DATA.forEach((toks,i)=>{
+      const f=infos[i],cols=layoutStage(i,fs_,Y0,Y1),tr=P.trans[i]||{},fs2=27,p2=46,per=Math.floor((Y1-Y0)/fs2);
+      const tcols=[];(tr.text&&tr.text.trim()?tr.text.trim():'（未記入）').split('\n').forEach(par=>{const a=[...par];if(!a.length)return;for(let k=0;k<a.length;k+=per)tcols.push(a.slice(k,k+per).join(''))});
+      const need=60+cols.length*pitch+30+48+tcols.length*p2;
+      if(!x||X-need<XL)vhead('① 本文・品詞分解・自分の現代語訳');
+      x.textAlign='center';
+      let tx=X-24;vstr(x,`第${KAN[i]}段`,tx,Y0,30,`800 30px ${FM}`,C.shu);
+      const info=f.state==='未着手'?'未着手':`${f.state}・${f.st&&f.st.total?'正答率'+f.acc+'％':''}${f.state==='完了'?'・'+f.rank:''}`;
+      vstr(x,info,tx,Y0+30*([...`第${KAN[i]}段`].length)+20,17,`500 17px ${FG}`,C.mute);
+      let cxx=X-60-pitch/2;
+      cols.forEach(col=>{col.forEach(it=>{
+        const color=f.state==='未着手'?C.mute:C.ink;
+        if(it.p){x.font=`600 ${fs_}px ${FM}`;x.fillStyle=color;vch(x,it.t.w,cxx,it.y,fs_);
+          if(it.fx){const sy=it.y+fs_*1.25;x.save();x.translate(cxx,sy);x.rotate(-22*Math.PI/180);x.strokeStyle=C.ink;x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(-fs_*.62,0);x.lineTo(fs_*.62,0);x.stroke();x.restore()}return}
+        vstr(x,it.t.w,cxx,it.y,fs_,`600 ${fs_}px ${FM}`,color);
+        if(it.bad){x.strokeStyle=C.shu;x.lineWidth=2.5;x.beginPath();x.moveTo(cxx-fs_*.62,it.y+3);x.lineTo(cxx-fs_*.62,it.y+it.hW-3);x.stroke()}
+        if(it.lab)vstr(x,it.lab,cxx+fs_*.78,it.y+2,fs_*.44,`500 ${Math.round(fs_*.44)}px ${FG}`,it.bad?C.shu:C.ai);
+        if(it.sl){const sy=it.y+it.hW+fs_*.25;x.save();x.translate(cxx,sy);x.rotate(-22*Math.PI/180);x.strokeStyle=C.shu;x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(-fs_*.62,0);x.lineTo(fs_*.62,0);x.stroke();x.restore()}});
+        cxx-=pitch});
+      let tx2=cxx+pitch/2-26;
+      vstr(x,'現代語訳',tx2,Y0,17,`700 17px ${FG}`,tr.done?C.ai:C.mute);
+      tx2-=46;tcols.forEach(c=>{vstr(x,c,tx2,Y0,fs2,`600 ${fs2}px ${FM}`,tr.text&&tr.text.trim()?C.ink:C.mute);tx2-=p2});
+      X=tx2+p2/2-10;x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(X,Y0-10);x.lineTo(X,Y1);x.stroke();X-=14});
+    /* ② 比べ読み（横書き） */
+    const hp=t=>{x=page();x.textAlign='left';x.fillStyle=C.ink;x.font=`700 26px ${FM}`;x.fillText(t,90,110);y=170};
+    const need=h=>{if(y+h>PH-110)hp('② 訳の比べ読み（つづき）')};
+    hp('② 訳の比べ読み');
+    SCENES.forEach((s,k)=>{const cm=P.cmp[k]||{},fw=`500 18px ${FG}`;
+      need(150);x.fillStyle=C.mu;x.font=`800 22px ${FM}`;x.fillText(`場面${k+1}　${s.t}（第${KAN[s.a]}〜${KAN[s.b]}段）`,90,y);
+      x.fillStyle=cm.done?C.ai:C.mute;x.font=`500 16px ${FG}`;x.textAlign='right';x.fillText(cm.done?'完了':cm.who?'途中':'未着手',1150,y);x.textAlign='left';y+=40;
+      const rows=[['好きな訳',cm.who||'—'],['好きな理由',(cm.tags||[]).join('・')||'—'],['理由',(cm.why||'').trim()||'—'],['まねしたい言い回し',(cm.mimic||'').trim()||'—']];
+      rows.forEach(([l,v])=>{need(hlines(x,v,820,fw)*28+14);x.fillStyle=C.mute;x.font=`500 15px ${FG}`;x.fillText(l,110,y);y=hwrap(x,v,300,y,850,28,fw,v==='—'?C.mute:C.ink);y+=6});
+      y+=20;x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(90,y-10);x.lineTo(1150,y-10);x.stroke();y+=16});
+    pages.forEach((c,k)=>{const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font=`500 15px ${FG}`;g.fillStyle=C.mute;g.fillText(`${name}　${k+1} / ${pages.length}`,PW/2,PH-50)});
+    const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+    pages.forEach((c,k)=>{if(k)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)});
+    const fname=`桐壺_テスト勉強_${name}.pdf`.replace(/[\\/:*?"<>|\s]+/g,'_');
+    dl(doc.output('blob'),fname);say(`「${fname}」をダウンロードしました。Classroom の課題に添付して提出しましょう。`,'ok')
+  }catch(e){say('PDFを作成できませんでした。通信状況を確かめて、もう一度お試しください。','err')}
+  finally{btn.disabled=false}}
+
+/* ---------- 起動 ---------- */
+home();
+
+}
+</script>
+</body>
+</html>
